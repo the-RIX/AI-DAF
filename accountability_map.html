@@ -1,0 +1,1766 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accountability map</title>
+    <style>
+      html {
+  scrollbar-gutter: stable;
+} /* hovering never changes the width of the page */
+body {
+  margin: 0;
+  padding: 24px;
+  background: #fff;
+  color: #15171c;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 20px;
+  align-items: start;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+@media (max-width: 800px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #code {
+    margin-top: 16px;
+  }
+}
+#stage,
+#side,
+#code {
+  background: #f3f3f6;
+}
+#stage {
+  border-radius: 18px;
+  padding: 16px;
+  position: relative;
+}
+#stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  animation: rise 0.25s ease both;
+  font-family: system-ui, sans-serif;
+}
+#bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+#crumbs {
+  flex: 1 1 160px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  font-size: 14px;
+  min-width: 0;
+}
+#crumbs button {
+  position: relative;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #5c6270;
+  padding: 3px 7px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#crumbs button:hover {
+  background: #eceef2;
+  color: #15171c;
+}
+#crumbs button:last-child {
+  color: #15171c;
+  font-weight: 700;
+  cursor: default;
+  background: none;
+}
+#crumbs > span {
+  color: #b0b4bd;
+}
+#crumbs .dep {
+  position: absolute;
+  top: -9px;
+  right: -5px;
+  z-index: 1;
+  box-sizing: border-box;
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #5b6478;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  animation: rise 0.2s ease both;
+}
+#crumbs .dep.far {
+  background: #fff;
+  color: #5b6478;
+  box-shadow: inset 0 0 0 1.5px #a3a9b7;
+}
+#find {
+  position: relative;
+}
+#find input {
+  width: 220px;
+  max-width: 100%;
+  border: 0;
+  background: #fff;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+#find input:focus {
+  box-shadow: 0 0 0 2px #aeb5c2;
+}
+#code header button {
+  background: #fff;
+}
+#hits {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 8;
+  width: 320px;
+  max-height: 340px;
+  overflow: auto;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  padding: 6px;
+  margin: 0;
+}
+#hits li {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1.3;
+}
+#hits li:hover,
+#hits li.sel {
+  background: #eef0f4;
+}
+#hits li small {
+  display: block;
+  color: #5c6270;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#side {
+  border-radius: 18px;
+  padding: 18px;
+  box-sizing: border-box;
+}
+/* the side panel is as high as the map, whatever is in it, and scrolls; the code goes below the map */
+@media (min-width: 801px) {
+  #left {
+    display: contents;
+  }
+  #stage,
+  #code {
+    grid-column: 1;
+  }
+  #right {
+    grid-area: 1/2;
+    align-self: stretch;
+  }
+  #side {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+}
+#side :is(.pinopen, .filetext) {
+  max-width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  padding: 7px 13px;
+  margin: 12px 0 0;
+  font: 600 13px/1.3 system-ui;
+  color: #15171c;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+#side :is(.pinopen, .filetext):hover {
+  background: #e6e8ee;
+}
+#side :is(.pinopen, .filetext):focus-visible,
+#tools button:focus-visible,
+#back:focus-visible {
+  outline: 2px solid #2d3340;
+  outline-offset: 2px;
+}
+#right {
+  position: relative;
+  min-width: 0;
+}
+#side > .m:first-child {
+  padding-right: 72px;
+  overflow-wrap: anywhere;
+}
+#tools {
+  position: absolute;
+  z-index: 6;
+  top: 13px;
+  right: 20px;
+  display: flex;
+  gap: 6px;
+}
+#tools button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #4a4f5a;
+  font: 700 15px/1 system-ui;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+#tools button:hover,
+#tools [aria-expanded="true"] {
+  background: #e6e8ee;
+  color: #15171c;
+}
+#tools [aria-pressed="true"] {
+  background: #2d3340;
+  color: #fff;
+}
+#tools button:disabled {
+  background: none;
+  box-shadow: none;
+  color: #a3a8b3;
+  cursor: default;
+}
+#helpText {
+  position: absolute;
+  z-index: 7;
+  top: 51px;
+  left: 14px;
+  right: 14px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#helpText[hidden] {
+  display: none;
+}
+#helpText p {
+  margin: 0 0 9px;
+}
+#helpText p:last-child {
+  margin: 0;
+}
+#helpText dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 10px;
+  align-items: start;
+  margin: 12px 0;
+  padding: 12px 0;
+  border: solid #e3e6eb;
+  border-width: 1px 0;
+}
+#helpText dl:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+#helpText dt,
+#helpText dd,
+#helpText .pill {
+  margin: 0;
+}
+h1 {
+  font-size: 28px;
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.m {
+  color: #5c6270;
+  font-size: 14px;
+}
+#fp rect.treemapLeaf {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 0;
+}
+#fp rect.folderLot,
+#fp rect.sec {
+  fill: #e7eaef;
+}
+#fp .sec ~ .go > rect.folderLot {
+  fill: #f8f9fb;
+}
+#fp .nm {
+  font-weight: 600;
+  fill: #1f2229;
+}
+#fp .cap {
+  font-size: 11px;
+  fill: #5c6270;
+}
+#fp .secl {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #4a4f5a;
+  cursor: pointer;
+}
+#fp .secl:hover {
+  fill: #15171c;
+  text-decoration: underline;
+}
+#back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #15171c;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+#back:hover {
+  background: #eceef2;
+}
+#back:disabled {
+  background: none;
+  box-shadow: none;
+  color: #a3a8b3;
+  cursor: default;
+}
+#view {
+  position: relative;
+}
+#view.zooming {
+  overflow: hidden;
+}
+#view .ghost {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+#fp .onfn,
+#fp .grp {
+  pointer-events: none;
+}
+#fp rect.onfn,
+#fp .tinted > rect.pb {
+  fill: #fff;
+  fill-opacity: 0.75;
+}
+#fp .fnname {
+  font-weight: 600;
+  fill: #1b1d22;
+  pointer-events: none;
+}
+#fp .fncap {
+  font-size: 12px;
+  fill: #1b1d22;
+  opacity: 0.7;
+  pointer-events: none;
+}
+#fp .sec {
+  cursor: pointer;
+}
+.hit,
+.go {
+  cursor: pointer;
+}
+#fp .go:hover > rect.folderLot {
+  fill: #dfe3ea;
+}
+#fp .sec ~ .go:hover > rect.folderLot {
+  fill: #f1f3f7;
+}
+#stage .hit,
+#stage .go {
+  transition: opacity 0.2s ease;
+}
+#stage .dim {
+  opacity: 0.35;
+}
+#stage rect.treemapLeaf {
+  transition:
+    stroke 0.2s ease,
+    stroke-width 0.2s ease,
+    fill 0.2s ease;
+}
+#stage .hit > text,
+#stage .hit > .pb {
+  transition: opacity 0.2s ease;
+}
+#stage .hit.ovon > text:not(.pb) {
+  opacity: 0 !important;
+}
+#stage #fp .uses > rect.treemapLeaf {
+  stroke: #5b6478 !important;
+  stroke-width: 2px !important;
+}
+#stage #fp .far > rect.treemapLeaf {
+  stroke: #8d95a5 !important;
+  stroke-width: 1.5px !important;
+  stroke-dasharray: 6 5;
+}
+#stage #fp .self > rect.treemapLeaf {
+  stroke: #2d3340 !important;
+  stroke-width: 2px !important;
+}
+#stage .via {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #5c6270;
+}
+.ov {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.ov.in {
+  opacity: 1;
+}
+#side > * {
+  animation: rise 0.2s ease both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage *,
+  #side > *,
+  #stage svg {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+#side li[data-i] > span:not(.m) {
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  font-size: 14px;
+}
+#side li[data-i] span .m {
+  display: block;
+  font-size: 12px;
+}
+#side li[data-p] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+#side li[data-p] b {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#side li .tags {
+  display: flex;
+  gap: 3px;
+  padding-top: 3px;
+}
+#side li .tags .pill {
+  margin: 0;
+  padding: 3px 6px;
+  font-size: 10px;
+}
+#side li small {
+  display: block;
+  color: #5c6270;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 12px;
+  font-weight: 600;
+  color: #5c6270;
+  margin: 20px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #dfe2e8;
+}
+h2 + ul {
+  margin-top: 6px;
+}
+.pill {
+  display: inline-block;
+  font: 700 12px/1 system-ui;
+  padding: 4px 7px;
+  border-radius: 999px;
+  margin: 8px 4px 0 0;
+  color: #1b1d22;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+}
+li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+}
+li i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.fn {
+  pointer-events: auto;
+}
+.fnhit {
+  cursor: pointer;
+}
+#tip {
+  position: fixed;
+  z-index: 9;
+  pointer-events: none;
+  background: #1f2229;
+  color: #fff;
+  font:
+    600 12px/1.3 system-ui,
+    sans-serif;
+  padding: 6px 9px;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+  max-width: 320px;
+}
+#tip.on {
+  opacity: 1;
+  transform: none;
+}
+#tip .m {
+  color: #b9bdc7;
+  font-weight: 500;
+}
+#tip .pill {
+  margin: 0;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+.fnhit:hover {
+  filter: brightness(1.06);
+}
+#side li[data-i],
+#side li[data-p] {
+  cursor: pointer;
+  border-radius: 8px;
+  margin: 0 -6px;
+  padding: 3px 6px;
+}
+#side li[data-i]:hover,
+#side li[data-p]:hover,
+#side li.hov,
+#side li.open {
+  background: #e6e8ee;
+}
+#code {
+  min-width: 0;
+  border-radius: 18px;
+  padding: 14px 16px 16px;
+  animation: rise 0.2s ease both;
+}
+#code header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+#code header b {
+  font-size: 16px;
+}
+#code header .pill {
+  margin: 0;
+}
+#code header button {
+  margin-left: auto;
+  border: 0;
+  border-radius: 999px;
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+  cursor: pointer;
+  color: #4a4f5a;
+}
+#code header button:hover {
+  background: #e0e3ea;
+}
+#code pre {
+  margin: 0;
+  max-height: 360px;
+  overflow: auto;
+  background: #fff;
+  border-radius: 12px;
+  padding: 12px 0;
+  font:
+    13px/1.55 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  counter-reset: ln var(--start);
+}
+#code pre span {
+  display: block;
+  padding: 0 14px 0 0;
+  white-space: pre;
+}
+#code pre span::before {
+  counter-increment: ln;
+  content: counter(ln);
+  display: inline-block;
+  width: 3.2em;
+  padding-right: 1em;
+  text-align: right;
+  color: #a3a8b3;
+  user-select: none;
+}
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="left">
+        <div id="stage">
+          <div id="bar">
+            <button id="back" aria-label="Zoom out" title="Zoom out (Esc)">
+              <svg
+                style="width: 18px; height: 18px; animation: none"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </button>
+            <nav id="crumbs" aria-label="Folder"></nav>
+            <div id="find">
+              <input
+                type="search"
+                placeholder="Find a file or function"
+                aria-label="Find a file or function"
+                autocomplete="off"
+              />
+              <ul id="hits" hidden></ul>
+            </div>
+          </div>
+          <div id="view"></div>
+        </div>
+        <section id="code" hidden></section>
+      </div>
+      <div id="right">
+        <aside id="side"></aside>
+        <div id="tools">
+          <button id="pin" aria-pressed="false" aria-label="Pin file" disabled>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 17v5M9 3h6M10 3v7l-4 4v3h12v-3l-4-4V3" />
+            </svg></button
+          ><button id="help" aria-label="Help" title="Help" aria-expanded="false" aria-controls="helpText">?</button>
+        </div>
+        <div id="helpText" hidden>
+          <p><b>Hover</b> over a file to see its functions and what it depends on.</p>
+          <p><b>Click</b> a file or folder to zoom in. The arrow or Esc zooms out.</p>
+          <p>
+            <b>Click a function</b> to see its code, also in a file that is not open. To open the file, click its name.
+          </p>
+          <p><b>The pin</b> keeps this column on the file it shows, whatever you open, until you press it again.</p>
+        </div>
+      </div>
+    </main>
+    <div id="tip" role="tooltip"></div>
+    <script>
+      {
+  const D = {"files": [{"path": "README.md", "uses": [], "lines": 10, "fns": [{"name": "README.md", "origin": "ai with human oversight", "agent": "claude-opus-5-6", "lines": 10, "start": 1, "code": "# AI Delegation Accountability Framework (AI-DAF)\n\n**Know which code a human has signed off on, function by function.**\n\nWhen AI writes code, a person still answers for it, but later it's hard to tell which parts someone has actually checked. This project keeps a record: which functions a person has approved, and which still need a review.\n\nThis is about accountability. It doesn't compare humans with AI, and it doesn't blame anyone for using AI. Code written by AI and checked by a human is exactly what it's for.\n\n![Map of this repository, coloured by origin and human review](accountability_map.svg)\n\n_This repository in its own map. Bigger means more lines of code, and the colour shows the label._\n\n| Label   | Written by | Has a human signed off on it? |\n| ------- | ---------- | ----------------------------- |\n| **H**   | Human      | Yes, they wrote it            |\n| **AIH** | AI         | Yes, they checked it          |\n| **AI**  | AI         | Not yet                       |\n| **U**   | Unknown    | Unknown                       |\n\n**H** and **AIH** mean that a person has approved the code. They don't guarantee that it's safe.\n\n## Get started\n\nYou need macOS or Linux, Python 3.12 or newer, and [uv](https://docs.astral.sh/uv/).\n\n1. Copy the `.claude/` and `accountability/` folders into your project. If you already have a `.claude/settings.json`, merge the hooks into it.\n2. Use Claude Code as usual. Every function it writes or changes is marked **AI** in `accountability.json`.\n3. Review the code, open the editor, and set a function to **AIH** to sign off on it:\n\n```bash\npython3 accountability/editor.py\n```\n\nTo share the map, press **Export** in the editor. It creates a picture and a web page.\n\n## Run options\n\n| Command                                         | What it does                                                                     |\n| ----------------------------------------------- | -------------------------------------------------------------------------------- |\n| `python3 accountability/editor.py`              | Opens the editor in your browser                                                 |\n| `python3 accountability/editor.py --port 9000`  | Uses another port, instead of 8765                                               |\n| `python3 accountability/editor.py --no-browser` | Starts the editor and only prints its address                                    |\n| `python3 accountability/editor.py --html`       | Creates only the web page, `accountability_map.html`, without opening the editor |\n| `python3 accountability/map.py`                 | Creates the web page and the picture, `accountability_map.svg`                   |\n\nEach command works on the project that contains the `accountability/` folder. For another project, add its path, such as `python3 accountability/editor.py path/to/project`.\n\nThe web page contains your code, so check it before you publish it.\n\n## Good to know\n\n- **AI changes reset the label.** The function goes back to **AI** until someone checks it again. Edits by a human don't change the label.\n- **Most common languages work,** including Python, JavaScript, TypeScript, Go, Rust, Java, C and C++.\n- **Files without functions get one label.** In other files, only the functions are logged for now.\n- **The AI model is only saved when the hook logs a change.** I know adding it by hand should be possible, and it might come in the future.\n\n## Considerations and ideas\n\n**Keep in mind**\n\n- **Testing is still up to you.** Developers are expected to test and quality-check any code they write or sign off on.\n- **Unversioned files are on the map too.** The exported web page can include their contents, so API keys or passwords could leak. Only files in `.gitignore` are left out completely.\n\n**Could come later**\n\n- Showing test coverage on the map.\n- Tracking code outside functions.\n- Adding the AI model by hand.\n- more..."}]}, {"path": ".gitignore", "uses": [], "lines": 10, "fns": [{"name": ".gitignore", "origin": "ai with human oversight", "agent": null, "lines": 10, "start": 1, "code": ".venv/\n.idea/\n__pycache__/\n.DS_Store"}]}, {"path": ".claude/settings.json", "uses": [], "lines": 10, "fns": [{"name": "settings.json", "origin": "human", "agent": null, "lines": 10, "start": 1, "code": "{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash|Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"uv run --script \\\"${CLAUDE_PROJECT_DIR}/.claude/hooks/track_ai_changes.py\\\"\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUse\": [\n      {\n        \"matcher\": \"Bash|Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"uv run --script \\\"${CLAUDE_PROJECT_DIR}/.claude/hooks/track_ai_changes.py\\\"\"\n          }\n        ]\n      }\n    ],\n    \"PostToolUseFailure\": [\n      {\n        \"matcher\": \"Bash|Edit|Write\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \"uv run --script \\\"${CLAUDE_PROJECT_DIR}/.claude/hooks/track_ai_changes.py\\\"\"\n          }\n        ]\n      }\n    ]\n  }\n}"}]}, {"path": ".claude/hooks/track_ai_changes.py", "uses": [], "lines": 125, "fns": [{"name": "source_files", "origin": "ai with human oversight", "agent": null, "lines": 4, "start": 125, "code": "def source_files(event):\n    if event[\"tool_name\"] != \"Bash\":\n        return [Path(event[\"tool_input\"][\"file_path\"]).resolve()]\n    return project_files()  # Bash can change any file"}, {"name": "snapshot", "origin": "ai with human oversight", "agent": null, "lines": 2, "start": 169, "code": "def snapshot(event):\n    return {path: functions for path, functions, _ in parse_files(source_files(event))}"}, {"name": "log_changes", "origin": "ai with human oversight", "agent": null, "lines": 13, "start": 203, "code": "def log_changes(before, after, agent):\n    with open(LOG, \"a+\") as file:\n        fcntl.flock(file, fcntl.LOCK_EX)\n        file.seek(0)\n        log = json.loads(file.read() or \"{}\")\n        for path, functions in after.items():\n            old = before.get(path, {})\n            changed = [name for name in functions if functions[name] != old.get(name)]\n            kept = [e for e in log.get(path, []) if e[\"function\"] not in changed]\n            log[path] = kept + [{\"function\": name, \"origin\": \"AI\", \"agent\": agent} for name in changed]\n        sync(log)\n        file.truncate(0)\n        json.dump({path: entries for path, entries in log.items() if entries}, file, indent=2)"}, {"name": "get_name", "origin": "ai with human oversight", "agent": null, "lines": 7, "start": 98, "code": "def get_name(node):\n    while node:\n        name = node.child_by_field_name(\"name\") or node.child_by_field_name(\"property\")\n        name = name or next((c for c in node.children if c.type.endswith(\"identifier\")), None)\n        if name:\n            return name.text.decode()\n        node = node.child_by_field_name(\"declarator\")  # C and C++ nest the name"}, {"name": "get_agent", "origin": "ai with human oversight", "agent": null, "lines": 12, "start": 173, "code": "def get_agent(event):\n    \"\"\"The model that made the change, plus the subagent type if there is one.\"\"\"\n    transcript = Path(event[\"transcript_path\"])\n    if event.get(\"agent_id\"):\n        transcript = transcript.with_suffix(\"\") / \"subagents\" / f\"agent-{event['agent_id']}.jsonl\"\n    model = \"unknown\"\n    if transcript.exists():\n        for line in transcript.read_text().splitlines():\n            entry = json.loads(line)\n            if entry.get(\"type\") == \"assistant\":\n                model = entry[\"message\"][\"model\"]\n    return f\"{model} ({event['agent_type']})\" if event.get(\"agent_type\") else model"}, {"name": "sync", "origin": "ai with human oversight", "agent": null, "lines": 14, "start": 187, "code": "def sync(log):\n    \"\"\"Removes what no longer exists and adds functions missing from the log as \"unknown\".\"\"\"\n    for path in list(log):\n        if not (ROOT / path).is_file() or ignored(path):\n            del log[path]\n    paths = dict.fromkeys(project_files() + [ROOT / path for path in log])\n    for path, functions, broken in parse_files(paths):\n        entries = log.get(path, [])\n        logged = {e[\"function\"] for e in entries}\n        if not broken:  # a syntax error can hide functions that still exist\n            entries = [e for e in entries if e[\"function\"] in functions]\n        log[path] = entries + [\n            {\"function\": name, \"origin\": \"unknown\", \"agent\": None} for name in functions if name not in logged\n        ]"}, {"name": "ignored", "origin": "ai with human oversight", "agent": null, "lines": 6, "start": 57, "code": "def ignored(path):\n    path = ROOT / path  # stays absolute if it already is\n    return path.name in IGNORE or any(\n        path.is_relative_to(folder) and spec.match_file(path.relative_to(folder).as_posix())\n        for folder, spec in gitignores()\n    )"}, {"name": "walk", "origin": "ai with human oversight", "agent": "claude-opus-5-6", "lines": 10, "start": 34, "code": "def walk():\n    \"\"\"os.walk without generated and hidden folders, except .claude, whose worktrees are copies of the project.\"\"\"\n    for folder, dirs, names in os.walk(ROOT):\n        in_claude = Path(folder).name == \".claude\"\n        dirs[:] = [\n            d\n            for d in dirs\n            if d not in SKIP_DIRS and (d == \".claude\" or not d.startswith(\".\")) and not (in_claude and d == \"worktrees\")\n        ]\n        yield folder, dirs, names"}, {"name": "gitignores", "origin": "ai with human oversight", "agent": "claude-opus-5-6", "lines": 9, "start": 46, "code": "@functools.cache\ndef gitignores():\n    \"\"\"(folder, rules) for every .gitignore in the project.\"\"\"\n    specs = []\n    for folder, _, names in walk():\n        if \".gitignore\" in names:\n            lines = Path(folder, \".gitignore\").read_text().splitlines()\n            specs.append((Path(folder), GitIgnoreSpec.from_lines(lines)))\n    return specs"}, {"name": "project_files", "origin": "ai with human oversight", "agent": "claude-opus-5-6", "lines": 2, "start": 121, "code": "def project_files():\n    return [Path(folder, name) for folder, _, names in walk() for name in names]"}, {"name": "find_functions", "origin": "ai with human oversight", "agent": "claude-opus-5-6", "lines": 12, "start": 107, "code": "def find_functions(node, prefix=\"\"):\n    \"\"\"Yields (name, node) for every function, e.g. (\"Auth.login\", ...).\"\"\"\n    value = node.child_by_field_name(\"value\")\n    is_function = node.type in FUNCTIONS or (value and value.type in (\"arrow_function\", \"function_expression\"))\n    if is_function and (name := get_name(node)):\n        yield prefix + name, node\n        prefix += name + \".\"\n    elif node.type.startswith((\"class_\", \"impl_\")) or node.type == \"class\":\n        owner = node.child_by_field_name(\"name\") or node.child_by_field_name(\"type\")\n        prefix += owner.text.decode() + \".\" if owner else \"\"\n    for child in node.children:\n        yield from find_functions(child, prefix)"}, {"name": "parse_files", "origin": "ai with human oversight", "agent": "claude-opus-5-6", "lines": 19, "start": 131, "code": "def parse_files(paths):\n    \"\"\"Yields (relative path, {function: source}, has syntax errors) for every text file.\n\n    A file without functions, such as a JSON file, counts as one function named after the file.\n    \"\"\"\n    for path in paths:\n        if not path.is_file() or not path.is_relative_to(ROOT) or path == LOG or ignored(path):\n            continue\n        try:\n            text = path.read_text()\n        except UnicodeDecodeError:  # skip binary files\n            continue\n        functions, broken = {}, False\n        if path.suffix in LANGUAGES:\n            root = get_parser(LANGUAGES[path.suffix]).parse(text.encode()).root_node\n            for name, node in find_functions(root):\n                functions[name] = functions.get(name, \"\") + node.text.decode(errors=\"replace\")  # overloads together\n            broken = root.has_error\n        yield str(path.relative_to(ROOT)), functions or {path.name: text}, broken"}, {"name": "function_lines", "origin": "ai with human oversight", "agent": "claude-opus-5-6", "lines": 15, "start": 152, "code": "def function_lines(paths):\n    \"\"\"{path: {function: [first line, last line]}}, which the map and the editor ask for to show the code.\"\"\"\n    found = {}\n    for path in paths:\n        try:\n            text = (ROOT / path).read_text()\n            root = get_parser(LANGUAGES[Path(path).suffix]).parse(text.encode()).root_node\n        except (OSError, UnicodeDecodeError, KeyError):\n            continue\n        found[path] = {}\n        for name, node in find_functions(root):\n            if node.parent.type == \"decorated_definition\":  # Python: include the decorators\n                node = node.parent\n            found[path].setdefault(name, [node.start_point[0] + 1, node.end_point[0] + 1])\n    return found"}]}, {"path": "accountability/page.html", "uses": [], "lines": 10, "fns": [{"name": "page.html", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 1, "code": "\u003c!doctype html>\n\u003chtml lang=\"en\">\n  \u003chead>\n    \u003cmeta charset=\"utf-8\" />\n    \u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n    \u003ctitle>Accountability map\u003c/title>\n    \u003cstyle>\n      __CSS__\n    \u003c/style>\n  \u003c/head>\n  \u003cbody>\n    \u003cmain>\n      \u003cdiv id=\"left\">\n        \u003cdiv id=\"stage\">\n          \u003cdiv id=\"bar\">\n            \u003cbutton id=\"back\" aria-label=\"Zoom out\" title=\"Zoom out (Esc)\">\n              \u003csvg\n                style=\"width: 18px; height: 18px; animation: none\"\n                viewBox=\"0 0 24 24\"\n                fill=\"none\"\n                stroke=\"currentColor\"\n                stroke-width=\"2.2\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\"\n                aria-hidden=\"true\"\n              >\n                \u003cpath d=\"M19 12H5M11 6l-6 6 6 6\" />\n              \u003c/svg>\n            \u003c/button>\n            \u003cnav id=\"crumbs\" aria-label=\"Folder\">\u003c/nav>\n            \u003cdiv id=\"find\">\n              \u003cinput\n                type=\"search\"\n                placeholder=\"Find a file or function\"\n                aria-label=\"Find a file or function\"\n                autocomplete=\"off\"\n              />\n              \u003cul id=\"hits\" hidden>\u003c/ul>\n            \u003c/div>\n          \u003c/div>\n          \u003cdiv id=\"view\">\u003c/div>\n        \u003c/div>\n        \u003csection id=\"code\" hidden>\u003c/section>\n      \u003c/div>\n      \u003cdiv id=\"right\">\n        \u003caside id=\"side\">\u003c/aside>\n        \u003cdiv id=\"tools\">\n          \u003cbutton id=\"pin\" aria-pressed=\"false\" aria-label=\"Pin file\" disabled>\n            \u003csvg\n              width=\"16\"\n              height=\"16\"\n              viewBox=\"0 0 24 24\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              stroke-width=\"2.2\"\n              stroke-linecap=\"round\"\n              stroke-linejoin=\"round\"\n              aria-hidden=\"true\"\n            >\n              \u003cpath d=\"M12 17v5M9 3h6M10 3v7l-4 4v3h12v-3l-4-4V3\" />\n            \u003c/svg>\u003c/button\n          >\u003cbutton id=\"help\" aria-label=\"Help\" title=\"Help\" aria-expanded=\"false\" aria-controls=\"helpText\">?\u003c/button>\n        \u003c/div>\n        \u003cdiv id=\"helpText\" hidden>\n          \u003cp>\u003cb>Hover\u003c/b> over a file to see its functions and what it depends on.\u003c/p>\n          \u003cp>\u003cb>Click\u003c/b> a file or folder to zoom in. The arrow or Esc zooms out.\u003c/p>\n          \u003cp>\n            \u003cb>Click a function\u003c/b> to see its code, also in a file that is not open. To open the file, click its name.\n          \u003c/p>\n          \u003cp>\u003cb>The pin\u003c/b> keeps this column on the file it shows, whatever you open, until you press it again.\u003c/p>\n        \u003c/div>\n      \u003c/div>\n    \u003c/main>\n    \u003cdiv id=\"tip\" role=\"tooltip\">\u003c/div>\n    \u003cscript>\n      __JS__;\n    \u003c/script>\n  \u003c/body>\n\u003c/html>"}]}, {"path": "accountability/page.js", "uses": [], "lines": 753, "fns": [{"name": "esc", "origin": "ai", "agent": null, "lines": 1, "start": 9, "code": "const esc = (s) => String(s).replace(/[&\u003c>\"']/g, (c) => \"&#\" + c.charCodeAt(0) + \";\"),"}, {"name": "col", "origin": "ai", "agent": null, "lines": 1, "start": 10, "code": "col = (o) => D.colors[o] || \"#dddddd\","}, {"name": "mk", "origin": "ai", "agent": null, "lines": 5, "start": 14, "code": "mk = (t, a) => {\n  const e = document.createElementNS(NS, t);\n  for (const k in a) e.setAttribute(k, a[k]);\n  return e;\n};"}, {"name": "tagsOf", "origin": "ai", "agent": null, "lines": 1, "start": 21, "code": "const tagsOf = (fns) => Object.keys(D.tags).filter((o) => fns.some((x) => x.origin === o)),"}, {"name": "tags", "origin": "ai", "agent": null, "lines": 1, "start": 22, "code": "tags = (f) => tagsOf(f.fns);"}, {"name": "node", "origin": "ai", "agent": null, "lines": 1, "start": 32, "code": "const node = (name, path, parent) => ({ name, path, parent, dirs: new Map(), files: [] });"}, {"name": "filesIn", "origin": "ai", "agent": null, "lines": 10, "start": 62, "code": "filesIn = (n) => {\n  if (!inside.has(n))\n    inside.set(\n      n,\n      n.group\n        ? n.group.flatMap((i) => (i.f ? [i.f] : filesIn(i.d)))\n        : [...n.files, ...[...n.dirs.values()].flatMap(filesIn)],\n    );\n  return inside.get(n);\n};"}, {"name": "fit", "origin": "ai", "agent": null, "lines": 15, "start": 203, "code": "function fit(t, s, max, min = 11) {\n  t.textContent = s;\n  let fs = parseFloat(getComputedStyle(t).fontSize) || 14;\n  try {\n    while (t.getBBox().width > max && fs > min) {\n      fs--;\n      t.style.fontSize = fs + \"px\";\n    }\n    t.style.fontSize = fs + \"px\";\n    while (t.getBBox().width > max && s.length > 1) {\n      s = s.slice(0, -1);\n      t.textContent = s + \"\u2026\";\n    }\n  } catch (e) {}\n}"}, {"name": "outer", "origin": "ai", "agent": null, "lines": 1, "start": 440, "code": "const outer = (t) => (t.node ? folderOf(t) : t.parent); // the folder around a file or folder"}, {"name": "zoom", "origin": "ai", "agent": null, "lines": 45, "start": 441, "code": "function zoom(inner, inward, change) {\n  const before = svg,\n    place = () => {\n      for (let t = inner; t; t = outer(t)) {\n        const g = tiles.get(t);\n        if (!g) continue;\n        const a = g.querySelector(\"rect.treemapLeaf,rect.sec\").getBoundingClientRect(),\n          b = svg.getBoundingClientRect();\n        return { x: a.x - b.x, y: a.y - b.y, w: a.width, h: a.height, W: b.width, H: b.height };\n      }\n    };\n  const from = inward && place();\n  change();\n  const r = inward ? from : place();\n  if (!r || !r.w || !r.h || matchMedia(\"(prefers-reduced-motion:reduce)\").matches) return;\n  const small = `translate(${r.x}px,${r.y}px) scale(${r.w / r.W},${r.h / r.H})`,\n    large = `scale(${r.W / r.w},${r.H / r.h}) translate(${-r.x}px,${-r.y}px)`,\n    full = \"none\",\n    now = svg,\n    timing = { duration: 380, easing: \"cubic-bezier(.4,0,.2,1)\", fill: \"both\" };\n  before.classList.add(\"ghost\");\n  view.append(before);\n  view.classList.add(\"zooming\");\n  [before, now].forEach((s) => (s.style.transformOrigin = \"0 0\"));\n  before.animate(\n    [\n      { transform: full, opacity: 1 },\n      { transform: inward ? large : small, opacity: 0 },\n    ],\n    timing,\n  );\n  const a = now.animate(\n    [\n      { transform: inward ? small : large, opacity: 0 },\n      { transform: full, opacity: 1 },\n    ],\n    timing,\n  );\n  setTimeout(() => {\n    a.cancel();\n    before.remove();\n    now.style.animation = \"none\";\n    if (svg === now) view.classList.remove(\"zooming\");\n  }, 400);\n}"}, {"name": "zoom.place", "origin": "ai", "agent": null, "lines": 9, "start": 443, "code": "place = () => {\n  for (let t = inner; t; t = outer(t)) {\n    const g = tiles.get(t);\n    if (!g) continue;\n    const a = g.querySelector(\"rect.treemapLeaf,rect.sec\").getBoundingClientRect(),\n      b = svg.getBoundingClientRect();\n    return { x: a.x - b.x, y: a.y - b.y, w: a.width, h: a.height, W: b.width, H: b.height };\n  }\n};"}, {"name": "around", "origin": "ai", "agent": null, "lines": 5, "start": 486, "code": "function around(t) {\n  const all = [];\n  for (; t; t = outer(t)) all.push(t);\n  return all;\n}"}, {"name": "setFolder", "origin": "ai", "agent": null, "lines": 5, "start": 491, "code": "function setFolder(n) {\n  cur = n;\n  const at = zoomed ? zoomed.path : n.group ? null : n.path;\n  if (at !== null) history.replaceState(null, \"\", \"#\" + encodeURIComponent(at));\n}"}, {"name": "go", "origin": "ai", "agent": null, "lines": 14, "start": 496, "code": "function go(n) {\n  const at = zoomed || cur,\n    inward = !zoomed && around(n).includes(cur),\n    outward = around(at).includes(n);\n  zoom(inward ? n : outward ? at : null, inward, () => {\n    if (zoomed) {\n      zoomed = null;\n      pinned = kept;\n      if (openFn) showCode(null);\n    }\n    setFolder(n);\n    render();\n  });\n}"}, {"name": "up", "origin": "ai", "agent": null, "lines": 1, "start": 520, "code": "up = () => (zoomed ? cur : cur.parent);"}, {"name": "folderOf", "origin": "ai", "agent": null, "lines": 5, "start": 563, "code": "function folderOf(f) {\n  const n = f.node,\n    g = items(n) && more.get(n);\n  return g && g.group.some((i) => i.f === f) ? g : n;\n} // a file grouped into \"+N more\" lives in that group"}, {"name": "textLabel", "origin": "ai", "agent": null, "lines": 4, "start": 576, "code": "const textLabel = () => {\n  const b = side.querySelector(\".filetext\");\n  if (b) b.textContent = openFn && openFn === shownFile?.fns[0] ? \"Hide text\" : \"Show text\";\n};"}, {"name": "reach", "origin": "ai", "agent": null, "lines": 22, "start": 636, "code": "function reach(f) {\n  const out = new Map(),\n    seen = new Set([f.path]);\n  let level = [{ f, chain: [] }],\n    depth = 1;\n  while (level.length) {\n    const next = new Map();\n    level.forEach((g) =>\n      g.f.uses.forEach((p) => {\n        if (seen.has(p) || !byPath[p]) return;\n        if (!next.has(p)) next.set(p, { f: byPath[p], depth, chain: depth > 1 ? [...g.chain, g.f] : [] });\n      }),\n    );\n    next.forEach((r, p) => {\n      seen.add(p);\n      out.set(p, r);\n    });\n    level = [...next.values()];\n    depth++;\n  }\n  return out;\n}"}, {"name": "base", "origin": "ai", "agent": null, "lines": 1, "start": 658, "code": "const base = (f) => f.path.split(\"/\").pop();"}, {"name": "whole", "origin": "ai", "agent": null, "lines": 1, "start": 659, "code": "const whole = (f) => f.fns.length === 1 && f.fns[0].name === base(f); // a file without functions: the hook logs it as one entry with the file's name"}, {"name": "clearOverlays", "origin": "ai", "agent": null, "lines": 11, "start": 686, "code": "function clearOverlays() {\n  view.querySelectorAll(\"g.ov\").forEach((o) => {\n    o.classList.remove(\"in\");\n    setTimeout(() => o.remove(), 200);\n  });\n  view.querySelectorAll(\".ovon\").forEach((o) => o.classList.remove(\"ovon\"));\n  view.querySelectorAll(\".tinted\").forEach((g) => {\n    g.classList.remove(\"tinted\");\n    g.querySelector(\"rect.treemapLeaf\").style.fill = \"\";\n  });\n}"}, {"name": "pick", "origin": "ai", "agent": null, "lines": 1, "start": 815, "code": "const pick = (e) => map.get(e.target.closest(\".hit\")) || null,"}, {"name": "pickDir", "origin": "ai", "agent": null, "lines": 1, "start": 816, "code": "pickDir = (e) => dirLots.get(e.target.closest(\".go\")) || null;"}, {"name": "toPanel", "origin": "ai", "agent": null, "lines": 9, "start": 819, "code": "function toPanel(e) {\n  const v = view.getBoundingClientRect(),\n    r = right.getBoundingClientRect(),\n    x = e.clientX,\n    y = e.clientY; // in the panel, or in the gap between it and the map\n  return r.left >= v.right\n    ? x >= v.right && x \u003c= r.right && y >= r.top && y \u003c= r.bottom\n    : y >= v.bottom && y \u003c= r.bottom && x >= r.left && x \u003c= r.right;\n}"}, {"name": "unhover", "origin": "ai", "agent": null, "lines": 8, "start": 828, "code": "function unhover() {\n  if (!hovered) return;\n  hovered = false;\n  if (!pinned) {\n    shown = undefined;\n    show(null);\n  }\n}"}, {"name": "pinState", "origin": "ai", "agent": null, "lines": 6, "start": 893, "code": "function pinState() {\n  const on = !!shown && shown === kept;\n  pin.disabled = !shown;\n  pin.setAttribute(\"aria-pressed\", on);\n  pin.title = on ? \"Unpin \" + base(kept) : shown ? \"Pin this file\" : \"Hover over or open a file to pin it\";\n}"}, {"name": "setPin", "origin": "ai", "agent": null, "lines": 10, "start": 900, "code": "function setPin(f) {\n  kept = f;\n  pinned = kept || zoomed;\n  try {\n    kept ? localStorage.setItem(PIN, kept.path) : localStorage.removeItem(PIN);\n  } catch (e) {}\n  if (openFn && !pinned?.fns.includes(openFn) && !zoomed?.fns.includes(openFn)) showCode(null);\n  shown = undefined;\n  show(pinned);\n}"}, {"name": "setHelp", "origin": "ai", "agent": null, "lines": 4, "start": 919, "code": "setHelp = (open) => {\n  helpText.hidden = !open;\n  help.setAttribute(\"aria-expanded\", open);\n};"}, {"name": "list", "origin": "ai", "agent": null, "lines": 10, "start": 959, "code": "function list() {\n  hits.hidden = !found.length;\n  sel = Math.min(sel, found.length - 1);\n  hits.innerHTML = found\n    .map(\n      (h, i) =>\n        `\u003cli class=\"${i === sel ? \"sel\" : \"\"}\" data-i=\"${i}\">${esc(h.x ? h.x.name + \"()\" : base(h.f))}\u003csmall>${esc(h.f.path)}\u003c/small>\u003c/li>`,\n    )\n    .join(\"\");\n}"}, {"name": "choose", "origin": "ai", "agent": null, "lines": 5, "start": 1008, "code": "function choose(h) {\n  hits.hidden = true;\n  input.blur();\n  goTo(h.f, h.x);\n}"}, {"name": "items", "origin": "ai", "agent": "claude-opus-5-6", "lines": 29, "start": 74, "code": "function items(n, most = MAX_ITEMS) {\n  let it = n.group || [\n    ...[...n.dirs.values()].map((d) => ({ d, v: d.lines, fns: d.fns })),\n    ...n.files.map((f) => ({ f, v: f.lines, fns: f.fns })),\n  ];\n  if (!n.group && it.length > most) {\n    const key = most === MAX_ITEMS ? n : n.path + \"|\" + most;\n    it = [...it].sort((a, b) => b.v - a.v);\n    const rest = it.slice(most - 1);\n    it = it.slice(0, most - 1);\n    if (!more.has(key)) {\n      const g = {\n        name: \"+\" + rest.length + \" more\",\n        path: n.path,\n        parent: n,\n        group: rest,\n        dirs: new Map(),\n        files: [],\n      };\n      g.fns = rest.flatMap((i) => i.fns);\n      g.lines = rest.reduce((s, i) => s + i.v, 0);\n      g.count = rest.reduce((s, i) => s + (i.f ? 1 : i.d.count), 0);\n      more.set(key, g);\n    }\n    const g = more.get(key);\n    it.push({ g, v: g.lines, fns: g.fns });\n  }\n  return it;\n}"}, {"name": "opens", "origin": "ai", "agent": "claude-opus-5-6", "lines": 1, "start": 351, "code": "const opens = (q) => q.d && q.w > 130 && q.h > 90; // a folder big enough to show what is in it"}, {"name": "rank", "origin": "ai", "agent": "claude-opus-5-6", "lines": 1, "start": 139, "code": "rank = (i) => (i.g || i.rest ? 2 : i.d ? 0 : 1);"}, {"name": "squarify", "origin": "ai", "agent": "claude-opus-5-6", "lines": 18, "start": 140, "code": "function squarify(items, x, y, w, h) {\n  const sum = items.reduce((s, i) => s + i.v, 0),\n    n = items.length;\n  if (!sum || w \u003c= 0 || h \u003c= 0) return [];\n  const all = items.map((i) => ({ ...i, a: (i.v / sum) * w * h })).sort((a, b) => rank(a) - rank(b) || b.a - a.a);\n  let best = rows(all, x, y, w, h);\n  if (n \u003c= 8)\n    for (let i = 0; i \u003c n; i++)\n      for (let j = i + 1; j \u003c n; j++)\n        if (rank(all[i]) === rank(all[j])) {\n          const swapped = [...all];\n          swapped[i] = all[j];\n          swapped[j] = all[i];\n          const r = rows(swapped, x, y, w, h);\n          if (r.cost \u003c best.cost - 1e-9) best = r;\n        }\n  return best.out;\n}"}, {"name": "rows", "origin": "ai", "agent": "claude-opus-5-6", "lines": 43, "start": 160, "code": "function rows(all, x, y, w, h) {\n  const n = all.length,\n    keep = Math.max(3, Math.min(16, Math.floor(640 / n))),\n    ways = Array.from({ length: n + 1 }, () => []);\n  ways[0].push({ x, y, w, h, cost: 0 });\n  for (let i = 0; i \u003c n; i++)\n    for (const s of ways[i].sort((a, b) => a.rank - b.rank).slice(0, keep))\n      for (const left of [true, false]) {\n        const side = left ? s.h : s.w;\n        let area = 0;\n        for (let j = i; j \u003c n; j++) {\n          area += all[j].a;\n          const t = area / side;\n          if (j > i && t * (j - i + 1) > 5 * side) break; // the row's tiles only get flatter from here\n          let cost = s.cost;\n          for (let k = i; k \u003c= j; k++) {\n            const l = all[k].a / t,\n              shape = (left ? t / l : l / t) / WIDE;\n            cost += Math.max(shape, 1 / shape) ** 2 * (shape * WIDE \u003c 1 ? 2 : 1);\n          }\n          const r = left ? { x: s.x + t, y: s.y, w: s.w - t, h: s.h } : { x: s.x, y: s.y + t, w: s.w, h: s.h - t },\n            m = n - 1 - j,\n            rest = r.w / r.h / WIDE,\n            long = m ? Math.max(rest, 1 / rest) / m : 1;\n          ways[j + 1].push({ ...r, cost, rank: cost + m * Math.max(0, long - 1) ** 2, from: s, i, j, t, left });\n        }\n      }\n  const out = [],\n    last = ways[n].reduce((a, b) => (b.cost \u003c a.cost ? b : a));\n  for (let s = last; s.from; s = s.from) {\n    let o = 0;\n    for (let k = s.i; k \u003c= s.j; k++) {\n      const l = all[k].a / s.t;\n      out.push(\n        s.left\n          ? { ...all[k], x: s.from.x, y: s.from.y + o, w: s.t, h: l }\n          : { ...all[k], x: s.from.x + o, y: s.from.y, w: l, h: s.t },\n      );\n      o += l;\n    }\n  }\n  return { out, cost: last.cost };\n}"}, {"name": "functions", "origin": "ai", "agent": "claude-opus-5-6", "lines": 6, "start": 104, "code": "const functions = (f) => (most) => {\n  const all = f.fns.map((x) => ({ x0: x, v: x.lines, fns: whole(f) ? [x] : [] }));\n  if (all.length \u003c= most) return all;\n  const rest = all.sort((a, b) => b.v - a.v).splice(most - 1);\n  return [...all, { rest, v: rest.reduce((s, i) => s + i.v, 0), fns: rest.map((i) => i.x0) }];\n};"}, {"name": "place", "origin": "ai", "agent": "claude-opus-5-6", "lines": 22, "start": 113, "code": "function place(list, from, to, x, y, w, h, gap, free = () => false) {\n  for (let k = Math.max(1, from); k >= Math.max(1, to); k = Math.min(k - 1, Math.floor(k * 0.85))) {\n    if (k * 420 > w * h) continue;\n    const it = list(k),\n      vs = it.map((i) => i.v),\n      mean = vs.reduce((a, b) => a + b, 0) / vs.length;\n    const tries = [Math.min(0.25 * Math.max(...vs), 0.5 * mean), 0.75 * mean, mean].map((least) =>\n      squarify(\n        it.map((i) => ({ ...i, v: Math.max(i.v, least, 1) })),\n        x,\n        y,\n        w,\n        h,\n      ),\n    );\n    for (const s of LABELS) {\n      const out = tries.find((all) => all.every((q) => free(q) || labels(q.fns, q.w - gap, q.h - gap, s).ok));\n      if (out) return out.map((q) => ({ ...q, s }));\n    }\n  }\n  return null;\n}"}, {"name": "render", "origin": "ai", "agent": "claude-opus-5-6", "lines": 19, "start": 525, "code": "function render() {\n  const W = Math.max(300, view.clientWidth),\n    n = zoomed ? zoomed.fns.length : 0;\n  let H = Math.round(Math.max(360, Math.min(640, W * 0.56), (n * 1300) / W)),\n    all;\n  map = new Map();\n  dirLots = new Map();\n  tiles.clear();\n  while (!(all = zoomed ? place(functions(zoomed), n, n, 0, 0, W, H, 6) : level(cur, 0, 0, W, H, 0)) && H \u003c 50000)\n    H = Math.round(H * 1.25); // a higher map if there are too many tiles\n  svg = mk(\"svg\", { id: \"fp\", viewBox: `0 0 ${W} ${H}`, width: W, height: H });\n  view.replaceChildren(svg);\n  if (zoomed) drawFile(zoomed, all || []);\n  else draw(svg, all || [], 0);\n  back.disabled = !up();\n  crumbBar();\n  shown = undefined;\n  show(pinned);\n}"}, {"name": "pill", "origin": "ai", "agent": "claude-opus-5-6", "lines": 2, "start": 11, "code": "pill = (o, title = \"\") =>\n  `\u003cspan class=\"pill\" style=\"background:${col(o)}\" title=\"${title}\">${esc(D.tags[o] || o)}\u003c/span>`;"}, {"name": "labels", "origin": "ai", "agent": "claude-opus-5-6", "lines": 26, "start": 259, "code": "function labels(fns, w, h, s) {\n  const has = tagsOf(fns),\n    none = { rows: [], high: 0, wide: 0, spots: [{ w, h }] };\n  if (!has.length) return { ...none, ok: w >= 30 && h >= 14 }; // only a name\n  const rows = [];\n  has.forEach((o) => {\n    const width = D.tags[o].length * s.char + s.pad,\n      last = rows[rows.length - 1];\n    if (last && last.width + s.gap + width \u003c= w - 2 * s.edge) {\n      last.all.push({ o, width });\n      last.width += s.gap + width;\n    } else rows.push({ all: [{ o, width }], width });\n  });\n  const widest = Math.max(...rows.map((r) => r.width)),\n    high = rows.length * (s.h + 3) + s.foot,\n    wide = widest + s.side,\n    above = { w, h: h - high },\n    beside = { w: w - wide, h };\n  const spots =\n    w >= s.minW && h >= s.minH && widest \u003c= w - 2 * s.edge\n      ? [above.h >= s.roomy && above, beside.w >= s.beside && h >= high && beside, above.h >= s.line && above].filter(\n          Boolean,\n        ) // where the name can go, best first\n      : [];\n  return spots.length ? { rows, high, wide, spots, ok: true } : { ...none, ok: false };\n}"}, {"name": "badges", "origin": "ai", "agent": "claude-opus-5-6", "lines": 25, "start": 285, "code": "function badges(g, fns, w, h, s, cls = \"pb\") {\n  const { rows } = labels(fns, w, h, s);\n  rows.forEach((row, i) => {\n    let x = w - s.edge - row.width;\n    const y = h - s.low - (rows.length - i) * (s.h + 3);\n    row.all.forEach(({ o, width }) => {\n      const label = { fns: fns.filter((n) => n.origin === o), origin: o }; // label: for the editor\n      const r = mk(\"rect\", { class: cls, x, y, width, height: s.h, rx: s.h / 2, fill: col(o) }),\n        t = mk(\"text\", {\n          class: cls,\n          x: x + width / 2,\n          y: y + s.h / 2,\n          \"text-anchor\": \"middle\",\n          \"dominant-baseline\": \"central\",\n          \"font-size\": s.font,\n          \"font-weight\": 700,\n          fill: \"#1b1d22\",\n        });\n      t.textContent = D.tags[o];\n      r.label = t.label = label;\n      g.append(r, t);\n      x += width + s.gap;\n    });\n  });\n}"}, {"name": "lot", "origin": "ai", "agent": "claude-opus-5-6", "lines": 41, "start": 310, "code": "function lot(parent, q, name, cls, caption) {\n  const w = Math.max(0, q.w - 4),\n    h = Math.max(0, q.h - 4),\n    g = mk(\"g\", { transform: `translate(${q.x + 2},${q.y + 2})`, class: cls });\n  g.labelSize = q.s;\n  g.append(\n    mk(\"rect\", {\n      class: \"treemapLeaf\" + (cls === \"hit\" ? \"\" : \" folderLot\"),\n      width: w,\n      height: h,\n      rx: 8,\n    }),\n  );\n  parent.append(g);\n  const { w: wide, h: room } = labels(q.fns, w, h, q.s).spots[0],\n    mid = room / 2,\n    max = wide - (wide \u003c 60 ? 6 : 12); // keep the name clear of the labels\n  const t = mk(\"text\", {\n    class: \"nm\",\n    x: wide / 2,\n    y: mid - (caption && room > 60 ? 7 : 0),\n    \"text-anchor\": \"middle\",\n    \"dominant-baseline\": \"middle\",\n  });\n  t.style.fontSize = Math.max(wide \u003c 60 || room \u003c 16 ? 9 : 11, Math.min(18, wide / 5, room / 3)) + \"px\";\n  g.append(t);\n  fit(t, name, max, 9);\n  if (caption && room > 60) {\n    const c = mk(\"text\", {\n      class: \"cap\",\n      x: wide / 2,\n      y: mid + 12,\n      \"text-anchor\": \"middle\",\n      \"dominant-baseline\": \"middle\",\n    });\n    g.append(c);\n    fit(c, caption, max, 10);\n  }\n  badges(g, q.fns, w, h, q.s);\n  return g;\n}"}, {"name": "level", "origin": "ai", "agent": "claude-opus-5-6", "lines": 14, "start": 352, "code": "const level = (n, x, y, w, h, depth) => {\n  const count = items(n).length;\n  return place(\n    (k) => items(n, k),\n    count,\n    depth ? 1 : count,\n    x,\n    y,\n    w,\n    h,\n    4,\n    (q) => !depth && opens(q),\n  );\n};"}, {"name": "draw", "origin": "ai", "agent": "claude-opus-5-6", "lines": 28, "start": 366, "code": "function draw(parent, all, depth) {\n  all.forEach((q) => {\n    const inner = !depth && opens(q) && level(q.d, 4, 22, q.w - 12, q.h - 30, 1);\n    if (q.f) {\n      const g = lot(parent, q, base(q.f), \"hit\");\n      map.set(g, q.f);\n      tiles.set(q.f, g);\n    } else if (inner) {\n      const s = mk(\"g\", { transform: `translate(${q.x + 2},${q.y + 2})` });\n      parent.append(s);\n      tiles.set(q.d, s);\n      s.append(mk(\"rect\", { class: \"sec\", width: q.w - 4, height: q.h - 4, rx: 14 }));\n      const t = mk(\"text\", { class: \"secl\", x: 9, y: 16 });\n      s.append(t);\n      fit(t, q.d.name + \"/\", q.w - 24, 10);\n      s.firstChild.onclick = t.onclick = (e) => {\n        e.stopPropagation();\n        go(q.d);\n      };\n      draw(s, inner, 1);\n    } else {\n      const d = q.d || q.g,\n        g = lot(parent, q, q.d ? d.name + \"/\" : d.name, \"go\", d.count + (d.count === 1 ? \" file\" : \" files\"));\n      dirLots.set(g, d);\n      tiles.set(d, g);\n    }\n  });\n}"}, {"name": "drawFile", "origin": "ai", "agent": "claude-opus-5-6", "lines": 21, "start": 396, "code": "function drawFile(f, all) {\n  all.forEach((q) => {\n    const x = q.x0,\n      w = Math.max(0, q.w - 6),\n      h = Math.max(0, q.h - 6),\n      g = mk(\"g\", { transform: `translate(${q.x + 3},${q.y + 3})` });\n    svg.append(g);\n    g.append(fnRect(f, x, w, h, 8));\n    const labelled = (w >= 90 && h >= 48) || whole(f),\n      l = labelled ? { ...q, fns: [x], s: whole(f) ? q.s : LABELS[0] } : q; // the bigger ones also have their label, to press in the editor\n    const size = Math.max(w \u003c 60 || h \u003c 34 ? 9 : 11, Math.min(22, w / 9, h / 3)),\n      pad = fnName(g, x.name, l, w, h, size);\n    if (h > size + 34 && w > 60) {\n      const c = mk(\"text\", { class: \"fncap\", x: pad, y: size + pad + 18 });\n      g.append(c);\n      const n = whole(f) ? (x.code == null || x.note ? 0 : x.code.split(\"\\n\").length) : x.lines;\n      fit(c, n ? n + (n === 1 ? \" line\" : \" lines\") : \"Show text\", w - 2 * pad - (labelled ? 45 : 0), 10);\n    }\n    badges(g, l.fns, w, h, l.s, \"pb onfn\");\n  });\n}"}, {"name": "fnRect", "origin": "ai", "agent": "claude-opus-5-6", "lines": 9, "start": 418, "code": "function fnRect(f, x, width, height, rx) {\n  const r = mk(\"rect\", { class: \"fn fnhit\", width, height, rx, fill: col(x.origin) });\n  r.fnRef = x;\n  r.addEventListener(\"click\", (e) => {\n    e.stopPropagation();\n    showCode(f, x);\n  });\n  return r;\n}"}, {"name": "fnName", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 428, "code": "function fnName(g, name, q, w, h, size) {\n  const room = labels(q.fns, w, h, q.s).spots[0],\n    pad = w \u003c 60 ? 4 : w \u003c 120 ? 7 : 10,\n    t = mk(\"text\", { class: \"fnname\", x: pad, y: Math.min(room.h / 2 + size * 0.35, size + pad - 1) });\n  t.style.fontSize = size + \"px\";\n  g.append(t);\n  fit(t, name, room.w - 2 * pad + 2, 9);\n  if (q.rest && t.textContent !== name) t.textContent = name.split(\" \")[0]; // \"+5\" rather than \"+5 mo\u2026\"\n  return pad;\n}"}, {"name": "openFile", "origin": "ai", "agent": "claude-opus-5-6", "lines": 7, "start": 510, "code": "function openFile(f, folder) {\n  if (openFn && !f.fns.includes(openFn)) showCode(null);\n  zoomed = f;\n  pinned = kept || f;\n  setFolder(folder);\n  render();\n}"}, {"name": "crumbBar", "origin": "ai", "agent": "claude-opus-5-6", "lines": 18, "start": 545, "code": "function crumbBar() {\n  const path = [];\n  crumbNodes = path;\n  for (let n = cur; n; n = n.parent) path.unshift(n);\n  const steps = path.map((n) => ({ n, name: n === root ? \"All files\" : n.name + (n.group ? \"\" : \"/\") }));\n  if (zoomed) steps.push({ name: base(zoomed) });\n  crumbs.replaceChildren(\n    ...steps.flatMap(({ n, name }, i) => {\n      const b = document.createElement(\"button\"),\n        s = document.createElement(\"span\");\n      b.textContent = name;\n      s.textContent = \"\u203a\";\n      if (i === steps.length - 1) b.setAttribute(\"aria-current\", \"page\");\n      else b.onclick = () => go(n);\n      return i ? [s, b] : [b];\n    }),\n  );\n}"}, {"name": "goTo", "origin": "ai", "agent": "claude-opus-5-6", "lines": 4, "start": 568, "code": "function goTo(f, x) {\n  openFile(f, [...map.values()].includes(f) ? cur : folderOf(f));\n  if (x && openFn !== x) showCode(f, x);\n}"}, {"name": "showCode", "origin": "ai", "agent": "claude-opus-5-6", "lines": 36, "start": 580, "code": "function showCode(f, x) {\n  if (!x || openFn === x) {\n    openFn = null;\n    textLabel();\n    code.hidden = true;\n    code.replaceChildren();\n    side.querySelectorAll(\"li.open\").forEach((l) => l.classList.remove(\"open\"));\n    return;\n  }\n  openFn = x;\n  textLabel();\n  code.hidden = false;\n  code.style.animation = \"none\";\n  code.offsetWidth;\n  code.style.animation = \"\";\n  code.innerHTML = `\u003cheader>\u003cspan class=\"m\">${esc(f.path)}\u003c/span>\u003cb>${esc(x.name)}\u003c/b>${pill(x.origin)}\u003cbutton aria-label=\"Close code\">\u00d7\u003c/button>\u003c/header>`;\n  code.querySelector(\"button\").onclick = () => showCode(f, x);\n  if (x.note || x.code == null) {\n    const p = document.createElement(\"p\");\n    p.className = \"m\";\n    p.textContent = x.note || \"The code was not found in the file.\";\n    code.append(p);\n  }\n  if (x.code != null) {\n    const pre = document.createElement(\"pre\");\n    pre.style.setProperty(\"--start\", x.start - 1);\n    x.code.split(\"\\n\").forEach((l) => {\n      const s = document.createElement(\"span\");\n      s.textContent = l;\n      pre.append(s);\n    });\n    code.append(pre);\n  }\n  side.querySelectorAll(\"li[data-i]\").forEach((l) => l.classList.toggle(\"open\", f.fns[+l.dataset.i] === x));\n  code.scrollIntoView({ behavior: \"smooth\", block: \"nearest\" });\n}"}, {"name": "summary", "origin": "ai", "agent": "claude-opus-5-6", "lines": 12, "start": 624, "code": "function summary(n = cur) {\n  const all = n.fns,\n    t = all.reduce((s, f) => s + f.lines, 0) || 1;\n  side.innerHTML = `\u003cdiv class=\"m\">${n === root ? \"Whole codebase\" : esc(n.group ? n.path + \" \u00b7 \" + n.name : n.path + \"/\")}\u003c/div>\u003ch1>${all.length} functions\u003c/h1>\u003cdiv class=\"m\">${n.count} files, ${t} lines\u003c/div>${Object.keys(\n    D.tags,\n  )\n    .map((o) => {\n      const v = all.filter((f) => f.origin === o).reduce((s, f) => s + f.lines, 0);\n      return v ? `\u003cdiv style=\"margin-top:6px\">${pill(o)}${Math.round((v / t) * 100)}%\u003c/div>` : \"\";\n    })\n    .join(\"\")}`;\n}"}, {"name": "deps", "origin": "ai", "agent": "claude-opus-5-6", "lines": 16, "start": 660, "code": "function deps(f) {\n  const all = [...reach(f).values()],\n    near = all.filter((r) => r.depth === 1),\n    far = all.filter((r) => r.depth > 1);\n  if (!all.length) return '\u003cp class=\"m\">Does not depend on other files in the log.\u003c/p>';\n  const li = (r) =>\n    `\u003cli data-p=\"${esc(r.f.path)}\" title=\"${esc(r.f.path)}\">\u003cspan>\u003cb>${esc(base(r.f))}\u003c/b>${r.chain.length ? `\u003csmall>via ${esc(base(r.chain[0]))}\u003c/small>` : \"\"}\u003c/span>\u003cspan class=\"tags\">${tags(\n      r.f,\n    )\n      .map((o) => pill(o, \"Contains functions by: \" + D.tags[o]))\n      .join(\"\")}\u003c/span>\u003c/li>`; // via: the file it imports itself that leads there\n  return (\n    `\u003ch2>Depends on\u003c/h2>\u003cul>${near.map(li).join(\"\")}\u003c/ul>` +\n    (far.length ? `\u003ch2>Might also depend on\u003c/h2>\u003cul>${far.map(li).join(\"\")}\u003c/ul>` : \"\")\n  );\n}"}, {"name": "deps.li", "origin": "ai", "agent": "claude-opus-5-6", "lines": 6, "start": 665, "code": "const li = (r) =>\n  `\u003cli data-p=\"${esc(r.f.path)}\" title=\"${esc(r.f.path)}\">\u003cspan>\u003cb>${esc(base(r.f))}\u003c/b>${r.chain.length ? `\u003csmall>via ${esc(base(r.chain[0]))}\u003c/small>` : \"\"}\u003c/span>\u003cspan class=\"tags\">${tags(\n    r.f,\n  )\n    .map((o) => pill(o, \"Contains functions by: \" + D.tags[o]))\n    .join(\"\")}\u003c/span>\u003c/li>`; // via: the file it imports itself that leads there"}, {"name": "detail", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 676, "code": "function detail(f) {\n  if (shownFile !== f) side.scrollTop = 0;\n  shownFile = f;\n  side.innerHTML = `\u003cdiv class=\"m\">${esc(f.path)}\u003c/div>\u003ch1>${esc(base(f))}\u003c/h1>${tags(f)\n    .map((o) => pill(o))\n    .join(\n      \"\",\n    )}${zoomed ? `\u003cdiv>\u003cbutton class=\"pinopen\">${kept === zoomed ? \"Unpin\" : kept ? \"Pin \" + esc(base(zoomed)) + \" instead\" : \"Pin this file\"}\u003c/button>\u003c/div>` : \"\"}\n${deps(f)}\u003ch2>Functions\u003c/h2>${whole(f) ? `\u003cp class=\"m\">None, so the file has one label${f.fns[0].agent ? \" (\" + esc(f.fns[0].agent) + \")\" : \"\"}.\u003c/p>\u003cbutton class=\"filetext\">${openFn === f.fns[0] ? \"Hide text\" : \"Show text\"}\u003c/button>` : `\u003cul>${f.fns.map((x, i) => `\u003cli data-i=\"${i}\" class=\"${openFn === x ? \"open\" : \"\"}\" title=\"Show code\">\u003ci style=\"background:${col(x.origin)}\">\u003c/i>\u003cspan>${esc(x.name).replace(/[._]/g, \"$&\u003cwbr>\")}${x.agent ? ` \u003cspan class=\"m\">${esc(x.agent)}\u003c/span>` : \"\"}\u003c/span>\u003c/li>`).join(\"\")}\u003c/ul>`}`;\n}"}, {"name": "fadeIn", "origin": "ai", "agent": "claude-opus-5-6", "lines": 4, "start": 697, "code": "function fadeIn(ov) {\n  ov.getBoundingClientRect(); // so that it starts invisible\n  ov.classList.add(\"in\");\n}"}, {"name": "overlay", "origin": "ai", "agent": "claude-opus-5-6", "lines": 52, "start": 701, "code": "function overlay(g, f) {\n  const box = g.querySelector(\"rect.treemapLeaf\"),\n    w = +box.getAttribute(\"width\"),\n    h = +box.getAttribute(\"height\"),\n    ov = mk(\"g\", { class: \"ov\", \"pointer-events\": \"none\" }),\n    n = f.fns.length;\n  const room = labels(f.fns, w, h, g.labelSize).spots.reduce((a, b) => (b.w * b.h > 1.3 * a.w * a.h ? b : a)),\n    low = room.h \u003c h ? 2 : 4,\n    big = room.h > 90 && room.w > 90,\n    top = big ? 24 : 18; // the labels stay in view\n  const wide = room.w - (room.w \u003c w ? 4 : 8),\n    high = room.h - top - low,\n    most = Math.max(3, Math.min(MAX_FUNCTIONS, Math.floor((wide * high) / FUNCTION_AREA)));\n  const all =\n    !whole(f) &&\n    room.w >= 50 &&\n    room.h > top + low &&\n    place(functions(f), Math.min(n, most), Math.min(n, 3), 4, top, wide, high, 3);\n  if (!all) {\n    g.classList.add(\"tinted\");\n    const has = tags(f); // no functions, or no room for their names: the tile keeps its name and gets their colours\n    if (has.length === 1) {\n      box.style.fill = col(has[0]);\n      return;\n    }\n    let x = 3;\n    has.forEach((o) => {\n      const width = ((w - 6) * f.fns.reduce((s, n) => s + (n.origin === o ? n.lines : 0), 0)) / f.lines;\n      ov.append(mk(\"rect\", { x, y: 3, width, height: h - 6, rx: 4, fill: col(o) }));\n      x += width;\n    });\n    box.after(ov);\n    return fadeIn(ov);\n  }\n  g.classList.add(\"ovon\");\n  g.append(ov);\n  const t = mk(\"text\", { x: big ? 8 : 6, y: big ? 18 : 13, \"font-weight\": 600, fill: \"#1b1d22\" });\n  t.style.fontSize = (big ? 12 : 10) + \"px\";\n  ov.append(t);\n  fit(t, base(f), room.w - (big ? 16 : 12), 9);\n  all.forEach((q) => {\n    const tw = q.w - 3,\n      th = q.h - 3,\n      s = mk(\"g\", { transform: `translate(${q.x + 1.5},${q.y + 1.5})` });\n    // a click on \"+N more\" opens the file\n    s.append(q.rest ? mk(\"rect\", { width: tw, height: th, rx: 5, fill: \"#E7EAEF\" }) : fnRect(f, q.x0, tw, th, 5));\n    ov.append(s);\n    fnName(s, q.rest ? \"+\" + q.rest.length + \" more\" : q.x0.name, q, tw, th, tw \u003c 60 || th \u003c 34 ? 9 : 11);\n    badges(s, q.fns, tw, th, q.s, q.rest ? \"grp\" : \"onfn\");\n  });\n  fadeIn(ov);\n}"}, {"name": "show", "origin": "ai", "agent": "claude-opus-5-6", "lines": 60, "start": 753, "code": "function show(f) {\n  if (f === shown) return;\n  shown = f;\n  const to = f ? reach(f) : new Map();\n  clearOverlays();\n  map.forEach((v, g) => {\n    const r = to.get(v.path);\n    g.classList.toggle(\"uses\", !!r);\n    g.classList.toggle(\"far\", !!r && r.depth > 1);\n    g.classList.toggle(\"dim\", !!f && v !== f && !r);\n    g.querySelectorAll(\".via\").forEach((t) => t.remove());\n    if (f && v === f) overlay(g, v);\n    else if (r) {\n      const b = g.querySelector(\"rect.treemapLeaf\"),\n        w = +b.getAttribute(\"width\"),\n        h = +b.getAttribute(\"height\");\n      if (r.depth > 1 && h >= 76 && w >= 60) {\n        const s = labels(v.fns, w, h, g.labelSize),\n          t = mk(\"text\", { class: \"via\", x: 8, y: 17 });\n        g.append(t);\n        fit(t, \"via \" + r.chain.map(base).join(\" \u2192 \"), (s.high > h - 24 ? w - s.wide : w) - 14, 10);\n      }\n    }\n  });\n  dirLots.forEach((d, g) => {\n    const inside = f ? filesIn(d) : [],\n      rs = inside.map((x) => to.get(x.path)).filter(Boolean),\n      near = rs.some((r) => r.depth === 1); // dependencies hidden in a folder light up the folder\n    g.classList.toggle(\"uses\", !!rs.length);\n    g.classList.toggle(\"far\", !!rs.length && !near);\n    g.classList.toggle(\"self\", !!f && inside.includes(f));\n    g.classList.toggle(\"dim\", !!f && !rs.length && !inside.includes(f));\n  });\n  // dependencies outside this folder: a count on the nearest folder in the breadcrumb that holds them\n  const here = new Set(zoomed ? [zoomed] : filesIn(cur)),\n    marks = new Map();\n  to.forEach((r) => {\n    if (here.has(r.f)) return;\n    const n = [...crumbNodes].reverse().find((n) => filesIn(n).includes(r.f));\n    if (n) {\n      const m = marks.get(n) || { n: 0, near: false };\n      m.n++;\n      m.near = m.near || r.depth === 1;\n      marks.set(n, m);\n    }\n  });\n  [...crumbs.querySelectorAll(\"button\")].forEach((b, i) => {\n    b.querySelector(\".dep\")?.remove();\n    const m = marks.get(crumbNodes[i]);\n    if (m) {\n      const d = document.createElement(\"span\");\n      d.className = \"dep\" + (m.near ? \"\" : \" far\");\n      d.textContent = m.n;\n      d.title = m.n + (m.n === 1 ? \" dependency\" : \" dependencies\") + \" in here, outside this folder\";\n      b.append(d);\n    }\n  });\n  f ? detail(f) : summary();\n  pinState();\n}"}]}, {"path": "accountability/editor.css", "uses": [], "lines": 10, "fns": [{"name": "editor.css", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 1, "code": "#stage svg,\n#side > * {\n  animation: none;\n}\n#side select {\n  appearance: none;\n  border: 0;\n  border-radius: 999px;\n  padding: 4px 18px 4px 9px;\n  font: 700 12px/1 system-ui;\n  color: #1b1d22;\n  cursor: pointer;\n  width: 54px;\n  background: no-repeat right 7px center/8px\n    url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 5'%3E%3Cpath d='M1 1l3 3 3-3' fill='none' stroke='%231b1d22' stroke-width='1.5'/%3E%3C/svg%3E\");\n}\n.marks {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px;\n  align-items: center;\n  margin: 8px 0 0;\n}\n.marks button,\n#code header .marks button {\n  margin: 0;\n  width: auto;\n  height: auto;\n  border: 0;\n  border-radius: 999px;\n  padding: 6px 10px;\n  font: 700 12px/1 system-ui;\n  color: #1b1d22;\n  cursor: pointer;\n}\n.marks button:hover {\n  filter: brightness(0.95);\n}\n.marks button[aria-pressed=\"true\"] {\n  box-shadow:\n    0 0 0 2px #fff,\n    0 0 0 4px #2d3340;\n}\n#code header .marks {\n  margin: 0;\n}\n#code header .marks button {\n  opacity: 0.45;\n}\n#code header .marks button:hover,\n#code header .marks button[aria-pressed=\"true\"] {\n  opacity: 1;\n}\n.whole {\n  background: #fff;\n  border-radius: 14px;\n  padding: 12px;\n  margin: 14px 0 4px;\n}\n.whole b {\n  font-size: 14px;\n}\n.whole .marks button:nth-child(2) {\n  order: 1;\n}\n#stage #fp .pb,\n#side > .pill {\n  cursor: pointer;\n  pointer-events: auto;\n}\n#stage #fp rect.pb:hover,\n#side > .pill:hover {\n  filter: brightness(0.92);\n}\n#menu {\n  position: fixed;\n  z-index: 11;\n  background: #fff;\n  border-radius: 14px;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);\n  padding: 12px;\n  width: 230px;\n  box-sizing: border-box;\n}\n#menu[hidden] {\n  display: none;\n}\n#menu p {\n  margin: 0 0 8px;\n  font-size: 13px;\n  color: #5c6270;\n  overflow-wrap: anywhere;\n}\n#menu button {\n  display: block;\n  width: 100%;\n  border: 0;\n  border-radius: 9px;\n  padding: 8px 10px;\n  margin-top: 5px;\n  text-align: left;\n  font: 600 13px system-ui;\n  color: #1b1d22;\n  cursor: pointer;\n}\n#menu button:hover {\n  filter: brightness(0.95);\n}\n#menu button:focus-visible {\n  outline: 2px solid #2d3340;\n  outline-offset: 1px;\n}\n#side select:focus-visible,\n.marks button:focus-visible,\n#note button:focus-visible,\n#export:focus-visible {\n  outline: 2px solid #2d3340;\n  outline-offset: 2px;\n}\n#export {\n  border: 0;\n  border-radius: 999px;\n  background: #fff;\n  padding: 9px 14px;\n  font: 600 14px/1.3 system-ui;\n  color: #15171c;\n  cursor: pointer;\n}\n#export:hover {\n  background: #eceef2;\n}\n#export:disabled {\n  color: #a3a8b3;\n  cursor: default;\n}\n#note {\n  position: fixed;\n  left: 50%;\n  bottom: 24px;\n  transform: translateX(-50%);\n  z-index: 10;\n  display: flex;\n  gap: 14px;\n  align-items: center;\n  max-width: calc(100vw - 48px);\n  box-sizing: border-box;\n  background: #1f2229;\n  color: #fff;\n  border-radius: 14px;\n  padding: 10px 16px;\n  font-size: 14px;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);\n}\n#note[hidden] {\n  display: none;\n}\n#note.bad {\n  background: #8e2a2a;\n}\n#note button {\n  border: 0;\n  border-radius: 999px;\n  padding: 6px 12px;\n  font: 600 13px system-ui;\n  cursor: pointer;\n  background: #fff;\n  color: #15171c;\n}"}]}, {"path": "accountability/shared.py", "uses": [], "lines": 148, "fns": [{"name": "file_source", "origin": "ai", "agent": "claude-opus-5-6", "lines": 12, "start": 37, "code": "def file_source(path):\n    \"\"\"The text of a file without functions, for the page. Files that usually hold passwords or keys are left out.\"\"\"\n    if SECRET.fullmatch(os.path.basename(path)):\n        return {\"note\": \"Not shown, because files like this often hold passwords or keys.\"}\n    try:\n        with open(path, encoding=\"utf-8\") as file:\n            text = file.read(MAX_TEXT + 1)\n    except (OSError, ValueError):\n        return None\n    if len(text) > MAX_TEXT:\n        return {\"start\": 1, \"code\": text[:MAX_TEXT], \"note\": \"This file is long, so only the beginning is shown.\"}\n    return {\"start\": 1, \"code\": text.removesuffix(\"\\n\")}"}, {"name": "module_name", "origin": "ai", "agent": null, "lines": 3, "start": 70, "code": "def module_name(path):\n    parts = [p for p in path[:-3].split(\"/\") if p]\n    return \".\".join(parts[:-1] if parts[-1] == \"__init__\" else parts)"}, {"name": "dependencies", "origin": "ai", "agent": null, "lines": 24, "start": 75, "code": "def dependencies(path, modules):\n    \"\"\"The log files that path imports.\"\"\"\n    if not path.endswith(\".py\"):\n        return []\n    try:\n        with open(path, encoding=\"utf-8\") as file:\n            tree = ast.parse(file.read())\n    except (OSError, SyntaxError, ValueError):\n        return []\n    package = module_name(path).split(\".\")\n    if not path.endswith(\"__init__.py\"):\n        package = package[:-1]\n    imported = []\n    for node in ast.walk(tree):\n        if isinstance(node, ast.Import):\n            for alias in node.names:\n                parts = alias.name.split(\".\")\n                imported += [\".\".join(parts[:i]) for i in range(len(parts), 0, -1)]\n        elif isinstance(node, ast.ImportFrom):\n            base = package[: len(package) - node.level + 1] if node.level else []\n            module = \".\".join(base + (node.module.split(\".\") if node.module else []))\n            for alias in node.names:\n                imported += [module, f\"{module}.{alias.name}\".strip(\".\")]\n    return [p for p in dict.fromkeys(modules.get(m) for m in imported) if p and p != path]"}, {"name": "work_in", "origin": "ai", "agent": "claude-opus-5-6", "lines": 13, "start": 101, "code": "def work_in(path=None):\n    \"\"\"Makes a project folder the current one, by default the one these tools were copied into.\"\"\"\n    folder = os.path.abspath(path or PROJECT)\n    if not os.path.isdir(folder):\n        sys.exit(f\"There is no folder {folder}\")\n    os.chdir(folder)\n    print(f\"Working in {folder}\")\n    if not os.path.exists(LOG):\n        print(f\"It has no {LOG} yet, so one is made with everything unknown.\")\n        while folder != (folder := os.path.dirname(folder)):\n            if os.path.exists(os.path.join(folder, LOG)):\n                print(f\"Labels in {os.path.join(folder, LOG)} are separate and not shown here.\")\n                break"}, {"name": "run_hook", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 116, "code": "def run_hook(event):\n    \"\"\"Runs the accountability hook on the current folder and returns what it prints.\"\"\"\n    return subprocess.run(\n        [\"uv\", \"run\", \"--script\", HOOK],\n        input=json.dumps(event),\n        env={**os.environ, \"CLAUDE_PROJECT_DIR\": os.getcwd()},\n        capture_output=True,\n        text=True,\n        check=True,\n    ).stdout"}, {"name": "update", "origin": "ai", "agent": "claude-opus-5-6", "lines": 20, "start": 128, "code": "def update():\n    \"\"\"Brings the log up to date with the files on disk: adds functions missing from it as \"unknown\", and drops\n    those that no longer exist. The accountability hook does this after every AI edit, so it is run here as if an\n    edit that changed nothing had happened; that way names are found by the same rules, in every language.\"\"\"\n    if not os.path.isfile(HOOK):\n        return\n    event = {\n        \"tool_name\": \"Edit\",\n        \"tool_input\": {\"file_path\": os.path.realpath(LOG)},  # the hook never logs changes to the log itself\n        \"tool_use_id\": uuid.uuid4().hex,\n        \"transcript_path\": os.devnull,\n    }\n    try:\n        for name in (\"PreToolUse\", \"PostToolUse\"):\n            run_hook({**event, \"hook_event_name\": name})\n    except (OSError, subprocess.CalledProcessError) as error:\n        reason = (getattr(error, \"stderr\", \"\") or str(error)).strip().splitlines()[-1]\n        if not os.path.exists(LOG):\n            sys.exit(f\"Could not make {LOG}: {reason}\")\n        print(f\"Could not add functions missing from {LOG}, showing it as it is: {reason}\", file=sys.stderr)"}, {"name": "asset", "origin": "ai", "agent": "claude-opus-5-6", "lines": 4, "start": 174, "code": "def asset(name):\n    \"\"\"The text of a file next to this one, such as page.css.\"\"\"\n    with open(os.path.join(TOOLS, name), encoding=\"utf-8\") as file:\n        return file.read()"}, {"name": "page", "origin": "ai", "agent": "claude-opus-5-6", "lines": 23, "start": 180, "code": "def page(log, uses, css=\"\", js=\"\"):\n    \"\"\"The interactive page; the editor adds its own css and js.\"\"\"\n    files = [\n        {\n            \"path\": p,\n            \"uses\": uses[p],\n            \"lines\": sum(e[\"lines\"] for e in log[p]),\n            \"fns\": [\n                {\n                    \"name\": e[\"function\"],\n                    \"origin\": e[\"origin\"].lower(),\n                    \"agent\": e.get(\"agent\", \"\"),\n                    \"lines\": e[\"lines\"],\n                    **(e[\"source\"] or {}),\n                }\n                for e in log[p]\n            ],\n        }\n        for p in log\n    ]\n    data = json.dumps({\"files\": files, \"tags\": TAGS, \"colors\": COLORS}).replace(\"\u003c\", \"\\\\u003c\")  # safe inside \u003cscript>\n    html = asset(\"page.html\").replace(\"__CSS__\", asset(\"page.css\") + css).replace(\"__JS__\", asset(\"page.js\"))\n    return html.replace(\"__EDIT_JS__\", js).replace(\"__DATA__\", data)  # data last: it holds code"}, {"name": "function_sources", "origin": "ai", "agent": "claude-opus-5-6", "lines": 17, "start": 51, "code": "def function_sources(paths):\n    \"\"\"{path: {function: code and start line}}; the hook finds the functions, as it does for the log.\"\"\"\n    if not os.path.isfile(HOOK):\n        return {}\n    try:\n        found = json.loads(run_hook({\"hook_event_name\": \"FunctionLines\", \"paths\": paths}))\n    except (OSError, subprocess.CalledProcessError, ValueError):\n        return {}\n    sources = {}\n    for path, functions in found.items():\n        with open(path, encoding=\"utf-8\") as file:\n            lines = file.read().split(\"\\n\")\n        sources[path] = {\n            name: {\"start\": first, \"code\": textwrap.dedent(\"\\n\".join(lines[first - 1 : last]))}\n            for name, (first, last) in functions.items()\n        }\n    return sources"}, {"name": "load", "origin": "ai", "agent": "claude-opus-5-6", "lines": 22, "start": 150, "code": "def load():\n    \"\"\"Updates the log, then reads it. Gives each entry its \"source\" (code and start line, or None) and \"lines\",\n    and returns the log with the imports between its files: {file: [imported files]}.\"\"\"\n    update()\n    with open(LOG, encoding=\"utf-8\") as file:\n        fcntl.flock(file, fcntl.LOCK_SH)  # the hook and the editor write under an exclusive lock\n        log = json.load(file)\n    whole = {p for p, entries in log.items() if [e[\"function\"] for e in entries] == [os.path.basename(p)]}\n    sources = function_sources([p for p in log if p not in whole])\n    for path, entries in log.items():\n        for e in entries:\n            e[\"source\"] = file_source(path) if path in whole else sources.get(path, {}).get(e[\"function\"])\n            e[\"lines\"] = e[\"source\"][\"code\"].count(\"\\n\") + 1 if e[\"source\"] and path not in whole else FALLBACK_LINES\n\n    modules = {module_name(p): p for p in log if p.endswith(\".py\")}\n    suffixes = {}  # \"core.db\" also finds src/core/db.py, as code inside src/ imports it, if only one file matches\n    for name, path in modules.items():\n        parts = name.split(\".\")\n        for i in range(1, len(parts)):\n            suffixes.setdefault(\".\".join(parts[i:]), set()).add(path)\n    modules = {**{s: paths.pop() for s, paths in suffixes.items() if len(paths) == 1}, **modules}\n    return log, {p: dependencies(p, modules) for p in log}"}]}, {"path": "accountability/map.py", "uses": ["accountability/shared.py"], "lines": 273, "fns": [{"name": "build_tree", "origin": "ai", "agent": null, "lines": 25, "start": 32, "code": "def build_tree(log):\n    \"\"\"Folders as {\"name\", \"dirs\", \"files\", \"fns\", \"lines\", \"count\"}; a chain of folders with nothing else\n    in them becomes one (\"src/app\").\"\"\"\n    root = {\"name\": \"\", \"dirs\": {}, \"files\": []}\n    for path in log:\n        node = root\n        for part in path.split(\"/\")[:-1]:\n            node = node[\"dirs\"].setdefault(part, {\"name\": part, \"dirs\": {}, \"files\": []})\n        node[\"files\"].append(path)\n\n    def prep(node):\n        for key, child in list(node[\"dirs\"].items()):\n            while not child[\"files\"] and len(child[\"dirs\"]) == 1:\n                only = next(iter(child[\"dirs\"].values()))\n                only[\"name\"] = child[\"name\"] + \"/\" + only[\"name\"]\n                child = only\n            del node[\"dirs\"][key]\n            node[\"dirs\"][child[\"name\"]] = child\n            prep(child)\n        node[\"fns\"] = [e for p in node[\"files\"] for e in log[p]] + [e for d in node[\"dirs\"].values() for e in d[\"fns\"]]\n        node[\"lines\"] = sum(e[\"lines\"] for e in node[\"fns\"])\n        node[\"count\"] = len(node[\"files\"]) + sum(d[\"count\"] for d in node[\"dirs\"].values())\n\n    prep(root)\n    return root"}, {"name": "build_tree.prep", "origin": "ai", "agent": null, "lines": 12, "start": 42, "code": "def prep(node):\n    for key, child in list(node[\"dirs\"].items()):\n        while not child[\"files\"] and len(child[\"dirs\"]) == 1:\n            only = next(iter(child[\"dirs\"].values()))\n            only[\"name\"] = child[\"name\"] + \"/\" + only[\"name\"]\n            child = only\n        del node[\"dirs\"][key]\n        node[\"dirs\"][child[\"name\"]] = child\n        prep(child)\n    node[\"fns\"] = [e for p in node[\"files\"] for e in log[p]] + [e for d in node[\"dirs\"].values() for e in d[\"fns\"]]\n    node[\"lines\"] = sum(e[\"lines\"] for e in node[\"fns\"])\n    node[\"count\"] = len(node[\"files\"]) + sum(d[\"count\"] for d in node[\"dirs\"].values())"}, {"name": "files_word", "origin": "ai", "agent": null, "lines": 2, "start": 95, "code": "def files_word(n):\n    return f\"{n} file\" if n == 1 else f\"{n} files\""}, {"name": "rect", "origin": "ai", "agent": null, "lines": 3, "start": 222, "code": "def rect(out, x, y, w, h, fill, rx=8):\n    if w > 0 and h > 0:\n        out.append(f'\u003crect x=\"{x:.1f}\" y=\"{y:.1f}\" width=\"{w:.1f}\" height=\"{h:.1f}\" rx=\"{rx}\" fill=\"{fill}\"/>')"}, {"name": "text", "origin": "ai", "agent": null, "lines": 5, "start": 227, "code": "def text(out, x, y, content, size, fill=INK, weight=400, anchor=\"start\", baseline=\"auto\"):\n    out.append(\n        f'\u003ctext x=\"{x:.1f}\" y=\"{y:.1f}\" font-size=\"{size:.0f}\" font-weight=\"{weight}\" fill=\"{fill}\" '\n        f'text-anchor=\"{anchor}\" dominant-baseline=\"{baseline}\">{escape(content)}\u003c/text>'\n    )"}, {"name": "write", "origin": "ai", "agent": "claude-opus-5-6", "lines": 8, "start": 337, "code": "def write():\n    \"\"\"Creates both files in the current folder. Returns their names.\"\"\"\n    log, uses = load()\n    files = {\"accountability_map.svg\": svg(build_tree(log), log), \"accountability_map.html\": page(log, uses)}\n    for name, content in files.items():\n        with open(name, \"w\", encoding=\"utf-8\") as file:\n            file.write(content)\n    return list(files)"}, {"name": "badge", "origin": "ai", "agent": "claude-opus-5-6", "lines": 3, "start": 234, "code": "def badge(out, x, y, origin, width, size, fill=None):\n    rect(out, x, y, width, size[\"h\"], fill or COLORS[origin], rx=size[\"h\"] / 2)\n    text(out, x + width / 2, y + size[\"h\"] / 2, TAGS[origin], size[\"font\"], \"#1b1d22\", 700, \"middle\", \"central\")"}, {"name": "opens", "origin": "ai", "agent": "claude-opus-5-6", "lines": 3, "start": 268, "code": "def opens(q):\n    \"\"\"Whether a folder is big enough to show what is in it.\"\"\"\n    return q[\"kind\"] == \"dir\" and q[\"w\"] > 130 and q[\"h\"] > 90"}, {"name": "level", "origin": "ai", "agent": "claude-opus-5-6", "lines": 8, "start": 273, "code": "def level(node, log, x, y, w, h, depth):\n    \"\"\"The tiles of a folder; None if they do not fit. A folder inside another one groups its smallest.\"\"\"\n    count = len(items(node, log))\n    if not count:\n        return []\n    return place(\n        lambda n: items(node, log, n), count, 1 if depth else count, (x, y, w, h), 4, lambda q: not depth and opens(q)\n    )"}, {"name": "squarify", "origin": "ai", "agent": "claude-opus-5-6", "lines": 17, "start": 102, "code": "def squarify(things, x, y, w, h):\n    \"\"\"The landing page's treemap layout: tiles whose area is their value, folders first, then by size, and\n    \"+N more\" at the end. With few tiles two may swap places if that gives better shapes.\"\"\"\n    total = sum(i[\"v\"] for i in things)\n    if not total or w \u003c= 0 or h \u003c= 0:\n        return []\n    tiles = sorted(({**i, \"a\": i[\"v\"] / total * w * h} for i in things), key=lambda i: (ORDER[i[\"kind\"]], -i[\"a\"]))\n    best, out = rows(tiles, x, y, w, h)\n    if len(tiles) \u003c= 8:\n        for i, j in combinations(range(len(tiles)), 2):\n            if ORDER[tiles[i][\"kind\"]] == ORDER[tiles[j][\"kind\"]]:\n                swapped = tiles[:]\n                swapped[i], swapped[j] = tiles[j], tiles[i]\n                cost, other = rows(swapped, x, y, w, h)\n                if cost \u003c best - 1e-9:\n                    best, out = cost, other\n    return out"}, {"name": "rows", "origin": "ai", "agent": "claude-opus-5-6", "lines": 35, "start": 121, "code": "def rows(tiles, x, y, w, h):\n    \"\"\"Places the tiles in this order, in rows along the left or the top of what is left. Of many ways to cut the\n    rows it takes the one with the best shapes. Returns (how far from the best shape, tiles).\"\"\"\n    n = len(tiles)\n    keep = max(3, min(16, 640 // n))\n    ways = [[] for _ in range(n + 1)]  # for each number of tiles placed: (rank, cost, what is left, way before, row)\n    ways[0].append((0, 0, (x, y, w, h), None, None))\n    for i in range(n):\n        for way in sorted(ways[i], key=lambda s: s[0])[:keep]:\n            _, before, (x, y, w, h), _, _ = way\n            for left in (True, False):\n                side, area = h if left else w, 0\n                for j in range(i, n):\n                    area += tiles[j][\"a\"]\n                    t = area / side\n                    if j > i and t * (j - i + 1) > 5 * side:\n                        break  # the row's tiles only get flatter from here\n                    lengths = [tile[\"a\"] / t for tile in tiles[i : j + 1]]\n                    shapes = [(t / length if left else length / t) / WIDE for length in lengths]\n                    cost = before + sum(max(s, 1 / s) ** 2 * (2 if s * WIDE \u003c 1 else 1) for s in shapes)\n                    rest, m = (x + t, y, w - t, h) if left else (x, y + t, w, h - t), n - 1 - j\n                    shape = rest[2] / rest[3] / WIDE if m else 1\n                    long = max(shape, 1 / shape) / m if m else 1\n                    rank = cost + m * max(0, long - 1) ** 2\n                    ways[j + 1].append((rank, cost, rest, way, (i, t, left, lengths)))\n    out = []\n    way = min(ways[n], key=lambda s: s[1])\n    best = way[1]\n    while way[3]:\n        (x, y, _, _), (i, t, left, lengths) = way[3][2], way[4]\n        for tile, length in zip(tiles[i:], lengths):\n            out.append({**tile, \"x\": x, \"y\": y, \"w\": t if left else length, \"h\": length if left else t})\n            x, y = (x, y + length) if left else (x + length, y)\n        way = way[3]\n    return best, out"}, {"name": "labels", "origin": "ai", "agent": "claude-opus-5-6", "lines": 20, "start": 200, "code": "def labels(fns, w, h, s):\n    \"\"\"Origin labels of size s in rows at the bottom right, as on the landing page: (rows, room left for the\n    name), or None if the tile is too small for both.\"\"\"\n    rows = []\n    for o in origins(fns):\n        width = len(TAGS[o]) * s[\"char\"] + s[\"pad\"]\n        if rows and rows[-1][\"width\"] + s[\"gap\"] + width \u003c= w - 2 * s[\"edge\"]:\n            rows[-1][\"all\"].append((o, width))\n            rows[-1][\"width\"] += s[\"gap\"] + width\n        else:\n            rows.append({\"all\": [(o, width)], \"width\": width})\n    widest = max((r[\"width\"] for r in rows), default=0)\n    if w \u003c s[\"min_w\"] or h \u003c s[\"min_h\"] or widest > w - 2 * s[\"edge\"]:\n        return None\n    high, wide = len(rows) * (s[\"h\"] + 3) + s[\"foot\"], widest + s[\"side\"]\n    if h - high >= s[\"roomy\"]:\n        return rows, (w, h - high)\n    if w - wide >= s[\"beside\"] and h >= high:\n        return rows, (w - wide, h)\n    return (rows, (w, h - high)) if h - high >= s[\"line\"] else None"}, {"name": "badges", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 239, "code": "def badges(out, fns, x, y, w, h, size, fill=None):\n    \"\"\"Origin labels at the bottom right, as on the landing page. Returns the room left for the name.\"\"\"\n    rows, room = labels(fns, w, h, size) or ([], (w, h))\n    for n, row in enumerate(rows):\n        bx = x + w - size[\"edge\"] - row[\"width\"]\n        by = y + h - size[\"low\"] - (len(rows) - n) * (size[\"h\"] + 3)\n        for o, width in row[\"all\"]:\n            badge(out, bx, by, o, width, size, fill)\n            bx += width + size[\"gap\"]\n    return room"}, {"name": "items", "origin": "ai", "agent": "claude-opus-5-6", "lines": 11, "start": 59, "code": "def items(node, log, most=MAX_ITEMS):\n    \"\"\"What a folder shows: its folders, then its files; past `most` the smallest become \"+N more\".\"\"\"\n    out = [\n        {\"kind\": \"dir\", \"name\": d[\"name\"] + \"/\", \"fns\": d[\"fns\"], \"v\": d[\"lines\"], \"count\": d[\"count\"], \"node\": d}\n        for d in node[\"dirs\"].values()\n    ]\n    out += [\n        {\"kind\": \"file\", \"name\": p.rsplit(\"/\", 1)[-1], \"fns\": log[p], \"v\": sum(e[\"lines\"] for e in log[p]), \"count\": 1}\n        for p in node[\"files\"]\n    ]\n    return grouped(out, most)"}, {"name": "grouped", "origin": "ai", "agent": "claude-opus-5-6", "lines": 15, "start": 72, "code": "def grouped(things, most):\n    \"\"\"At most `most` of these: if there are more, the smallest become \"+N more\".\"\"\"\n    if len(things) \u003c= most:\n        return things\n    things = sorted(things, key=lambda i: -i[\"v\"])\n    rest = things[most - 1 :]\n    return things[: most - 1] + [\n        {\n            \"kind\": \"more\",\n            \"name\": f\"+{len(rest)} more\",\n            \"fns\": [e for i in rest for e in i[\"fns\"]],\n            \"v\": sum(i[\"v\"] for i in rest),\n            \"count\": sum(i.get(\"count\", 0) for i in rest),\n        }\n    ]"}, {"name": "fit", "origin": "ai", "agent": "claude-opus-5-6", "lines": 8, "start": 181, "code": "def fit(text, size, room, smallest):\n    \"\"\"Shrinks the font, then shortens the text with an ellipsis, until it fits. All names are bold, which takes\n    about 0.6 of the font size per letter.\"\"\"\n    while len(text) * size * 0.6 > room and size > smallest:\n        size -= 1\n    while len(text) * size * 0.6 > room and len(text) > 1:\n        text = text[:-2] + \"\u2026\" if len(text) > 2 else text[:1]\n    return text, size"}, {"name": "legend", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 298, "code": "def legend(out, fns, x, y):\n    \"\"\"What the colours mean, in one row: each origin's badge, name and share of the lines.\"\"\"\n    total = sum(e[\"lines\"] for e in fns) or 1\n    for o, tag in TAGS.items():\n        width = len(tag) * LABELS[0][\"char\"] + LABELS[0][\"pad\"]\n        badge(out, x, y, o, width, LABELS[0])\n        share = round(100 * sum(e[\"lines\"] for e in fns if e[\"origin\"].lower() == o) / total)\n        label = f\"{NAMES[o][0].upper()}{NAMES[o][1:]} \u00b7 {share}%\"\n        text(out, x + width + 7, y + 8.5, label, 12, MUTED, 400, baseline=\"central\")\n        x += width + 7 + len(label) * 12 * 0.55 + 22"}, {"name": "place", "origin": "ai", "agent": "claude-opus-5-6", "lines": 21, "start": 158, "code": "def place(things, start, stop, area, gap, free=lambda q: False):\n    \"\"\"Lays tiles out so that each has room for its name and all its labels, which are the same size on all of them: if\n    some do not, the small ones get bigger, then the labels get smaller, then the smallest tiles are grouped, from\n    `start` tiles down to `stop`. None if even that is not enough. things(n) gives at most n tiles; tiles that are\n    `free` need no check.\"\"\"\n    count = max(1, start)\n    while count >= max(1, stop):\n        if count * 420 \u003c= area[2] * area[3]:\n            tiles = things(count)\n            vs = [i[\"v\"] for i in tiles]\n            mean = sum(vs) / len(vs)\n            tries = [\n                squarify([{**i, \"v\": max(i[\"v\"], least, 1)} for i in tiles], *area)\n                for least in (min(0.25 * max(vs), 0.5 * mean), 0.75 * mean, mean)\n            ]\n            for size in LABELS:\n                for out in tries:\n                    if all(free(q) or labels(q[\"fns\"], q[\"w\"] - gap, q[\"h\"] - gap, size) for q in out):\n                        return [{**q, \"size\": size} for q in out]\n        count = min(count - 1, int(count * 0.85))\n    return None"}, {"name": "svg_tile", "origin": "ai", "agent": "claude-opus-5-6", "lines": 15, "start": 251, "code": "def svg_tile(out, item, q, fill):\n    \"\"\"A folder, a file or \"+N more\": its name, file count and origin labels. With only one origin it has that colour,\n    otherwise `fill`.\"\"\"\n    only = origins(item[\"fns\"])\n    fill, label_fill = (COLORS[only[0]], \"#FFFFFFBF\") if len(only) == 1 else (fill, None)\n    w, h = max(0, q[\"w\"] - 4), max(0, q[\"h\"] - 4)\n    x, y = q[\"x\"] + 2, q[\"y\"] + 2\n    rect(out, x, y, w, h, fill)\n    wide, room = badges(out, item[\"fns\"], x, y, w, h, q[\"size\"], label_fill)\n    caption = files_word(item[\"count\"]) if item[\"kind\"] != \"file\" and room > 60 else \"\"\n    size = max(9 if wide \u003c 60 or room \u003c 16 else 11, min(18, wide / 5, room / 3))\n    name, size = fit(item[\"name\"], size, wide - (6 if wide \u003c 60 else 12), 9)\n    text(out, x + wide / 2, y + room / 2 - (7 if caption else 0), name, size, INK, 600, \"middle\", \"middle\")\n    if caption:\n        text(out, x + wide / 2, y + room / 2 + 12, caption, 11, MUTED, 400, \"middle\", \"middle\")"}, {"name": "svg_map", "origin": "ai", "agent": "claude-opus-5-6", "lines": 13, "start": 283, "code": "def svg_map(out, tiles, log, depth):\n    \"\"\"One level deep, as on the landing page: top-level folders open up into their folders and files, where there is\n    room. Everything else is a single lot.\"\"\"\n    for q in tiles:\n        sx, sy, sw, sh = q[\"x\"] + 2, q[\"y\"] + 2, q[\"w\"] - 4, q[\"h\"] - 4\n        inner = not depth and opens(q) and level(q[\"node\"], log, sx + 3, sy + 20, sw - 6, sh - 23, 1)\n        if inner:\n            rect(out, sx, sy, sw, sh, SECTION, rx=12)\n            title, size = fit(f\"{q['name']} \u00b7 {files_word(q['count'])}\", 11, sw - 18, 9)\n            text(out, sx + 8, sy + 15, title, size, \"#4A4F5A\", 700)\n            svg_map(out, inner, log, 1)\n        else:\n            svg_tile(out, q, q, WHITE if q[\"kind\"] == \"file\" else (LOT if depth else SECTION))"}, {"name": "svg", "origin": "ai", "agent": "claude-opus-5-6", "lines": 25, "start": 310, "code": "def svg(root, log, width=940):\n    \"\"\"The landing page's \"All files\" map as a picture.\n    The default size is the map's on the landing page at full width (1240 px page, 280 px side column), so\n    the layout comes out the same; the map is 0.56 times as high as it is wide, between 360 and 640.\"\"\"\n    pad, bar, foot = 16, 46, 30\n    map_w = width - 2 * pad\n    map_h = round(max(360, min(640, map_w * 0.56)))\n    while (tiles := level(root, log, pad, pad + bar, map_w, map_h, 0)) is None:  # too many tiles: a higher map\n        map_h = round(map_h * 1.25)\n    height = pad + bar + map_h + foot + pad\n    out = [\n        (\n            f'\u003csvg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\" '\n            'font-family=\"system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif\">'\n        ),\n        f'\u003crect x=\"0\" y=\"0\" width=\"{width}\" height=\"{height}\" rx=\"18\" fill=\"{STAGE}\"/>',\n    ]\n    text(out, pad + 4, pad + 22, \"All files\", 15, \"#15171C\", 700)\n    total = sum(e[\"lines\"] for e in root[\"fns\"])\n    summary = f\"{len(root['fns'])} functions \u00b7 {files_word(root['count'])} \u00b7 {total:,} lines\"\n    text(out, width - pad - 4, pad + 22, summary, 13, MUTED, 400, \"end\")\n    svg_map(out, tiles, log, 0)\n    legend(out, root[\"fns\"], pad + 4, pad + bar + map_h + 14)\n    out.append(\"\u003c/svg>\")\n    return \"\\n\".join(out) + \"\\n\""}, {"name": "origins", "origin": "ai", "agent": "claude-opus-5-6", "lines": 4, "start": 89, "code": "def origins(fns):\n    \"\"\"The origins in these functions, in the usual order (H, AIH, AI, U).\"\"\"\n    present = {e[\"origin\"].lower() for e in fns}\n    return [o for o in TAGS if o in present]"}]}, {"path": "accountability/page.css", "uses": [], "lines": 10, "fns": [{"name": "page.css", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 1, "code": "html {\n  scrollbar-gutter: stable;\n} /* hovering never changes the width of the page */\nbody {\n  margin: 0;\n  padding: 24px;\n  background: #fff;\n  color: #15171c;\n  font:\n    16px/1.5 system-ui,\n    sans-serif;\n}\nmain {\n  display: grid;\n  grid-template-columns: minmax(0, 1fr) 280px;\n  gap: 20px;\n  align-items: start;\n  max-width: 1240px;\n  margin: 0 auto;\n}\n@media (max-width: 800px) {\n  main {\n    grid-template-columns: minmax(0, 1fr);\n  }\n  #code {\n    margin-top: 16px;\n  }\n}\n#stage,\n#side,\n#code {\n  background: #f3f3f6;\n}\n#stage {\n  border-radius: 18px;\n  padding: 16px;\n  position: relative;\n}\n#stage svg {\n  display: block;\n  width: 100%;\n  height: auto;\n  animation: rise 0.25s ease both;\n  font-family: system-ui, sans-serif;\n}\n#bar {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 10px;\n  align-items: center;\n  justify-content: space-between;\n  margin: 0 0 12px;\n}\n#crumbs {\n  flex: 1 1 160px;\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 2px;\n  font-size: 14px;\n  min-width: 0;\n}\n#crumbs button {\n  position: relative;\n  border: 0;\n  background: none;\n  font: inherit;\n  color: #5c6270;\n  padding: 3px 7px;\n  border-radius: 8px;\n  cursor: pointer;\n}\n#crumbs button:hover {\n  background: #eceef2;\n  color: #15171c;\n}\n#crumbs button:last-child {\n  color: #15171c;\n  font-weight: 700;\n  cursor: default;\n  background: none;\n}\n#crumbs > span {\n  color: #b0b4bd;\n}\n#crumbs .dep {\n  position: absolute;\n  top: -9px;\n  right: -5px;\n  z-index: 1;\n  box-sizing: border-box;\n  min-width: 18px;\n  padding: 1px 6px;\n  border-radius: 999px;\n  background: #5b6478;\n  color: #fff;\n  font-size: 11px;\n  font-weight: 700;\n  line-height: 16px;\n  text-align: center;\n  animation: rise 0.2s ease both;\n}\n#crumbs .dep.far {\n  background: #fff;\n  color: #5b6478;\n  box-shadow: inset 0 0 0 1.5px #a3a9b7;\n}\n#find {\n  position: relative;\n}\n#find input {\n  width: 220px;\n  max-width: 100%;\n  border: 0;\n  background: #fff;\n  border-radius: 999px;\n  padding: 7px 14px;\n  font: inherit;\n  font-size: 14px;\n  outline: none;\n}\n#find input:focus {\n  box-shadow: 0 0 0 2px #aeb5c2;\n}\n#code header button {\n  background: #fff;\n}\n#hits {\n  position: absolute;\n  right: 0;\n  top: calc(100% + 6px);\n  z-index: 8;\n  width: 320px;\n  max-height: 340px;\n  overflow: auto;\n  background: #fff;\n  border-radius: 14px;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);\n  padding: 6px;\n  margin: 0;\n}\n#hits li {\n  display: block;\n  padding: 6px 10px;\n  border-radius: 9px;\n  cursor: pointer;\n  font-size: 14px;\n  line-height: 1.3;\n}\n#hits li:hover,\n#hits li.sel {\n  background: #eef0f4;\n}\n#hits li small {\n  display: block;\n  color: #5c6270;\n  font-size: 12px;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n#side {\n  border-radius: 18px;\n  padding: 18px;\n  box-sizing: border-box;\n}\n/* the side panel is as high as the map, whatever is in it, and scrolls; the code goes below the map */\n@media (min-width: 801px) {\n  #left {\n    display: contents;\n  }\n  #stage,\n  #code {\n    grid-column: 1;\n  }\n  #right {\n    grid-area: 1/2;\n    align-self: stretch;\n  }\n  #side {\n    position: absolute;\n    inset: 0;\n    overflow-y: auto;\n    scrollbar-gutter: stable;\n  }\n}\n#side :is(.pinopen, .filetext) {\n  max-width: 100%;\n  border: 0;\n  border-radius: 999px;\n  background: #fff;\n  padding: 7px 13px;\n  margin: 12px 0 0;\n  font: 600 13px/1.3 system-ui;\n  color: #15171c;\n  overflow-wrap: anywhere;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\n}\n#side :is(.pinopen, .filetext):hover {\n  background: #e6e8ee;\n}\n#side :is(.pinopen, .filetext):focus-visible,\n#tools button:focus-visible,\n#back:focus-visible {\n  outline: 2px solid #2d3340;\n  outline-offset: 2px;\n}\n#right {\n  position: relative;\n  min-width: 0;\n}\n#side > .m:first-child {\n  padding-right: 72px;\n  overflow-wrap: anywhere;\n}\n#tools {\n  position: absolute;\n  z-index: 6;\n  top: 13px;\n  right: 20px;\n  display: flex;\n  gap: 6px;\n}\n#tools button {\n  display: grid;\n  place-items: center;\n  width: 30px;\n  height: 30px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: #fff;\n  color: #4a4f5a;\n  font: 700 15px/1 system-ui;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\n}\n#tools button:hover,\n#tools [aria-expanded=\"true\"] {\n  background: #e6e8ee;\n  color: #15171c;\n}\n#tools [aria-pressed=\"true\"] {\n  background: #2d3340;\n  color: #fff;\n}\n#tools button:disabled {\n  background: none;\n  box-shadow: none;\n  color: #a3a8b3;\n  cursor: default;\n}\n#helpText {\n  position: absolute;\n  z-index: 7;\n  top: 51px;\n  left: 14px;\n  right: 14px;\n  background: #fff;\n  border-radius: 14px;\n  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);\n  padding: 14px 16px;\n  font-size: 14px;\n  line-height: 1.45;\n}\n#helpText[hidden] {\n  display: none;\n}\n#helpText p {\n  margin: 0 0 9px;\n}\n#helpText p:last-child {\n  margin: 0;\n}\n#helpText dl {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 7px 10px;\n  align-items: start;\n  margin: 12px 0;\n  padding: 12px 0;\n  border: solid #e3e6eb;\n  border-width: 1px 0;\n}\n#helpText dl:last-child {\n  margin-bottom: 0;\n  padding-bottom: 0;\n  border-bottom: 0;\n}\n#helpText dt,\n#helpText dd,\n#helpText .pill {\n  margin: 0;\n}\nh1 {\n  font-size: 28px;\n  margin: 0 0 4px;\n  overflow-wrap: anywhere;\n}\n.m {\n  color: #5c6270;\n  font-size: 14px;\n}\n#fp rect.treemapLeaf {\n  fill: #fff;\n  stroke: #fff;\n  stroke-width: 0;\n}\n#fp rect.folderLot,\n#fp rect.sec {\n  fill: #e7eaef;\n}\n#fp .sec ~ .go > rect.folderLot {\n  fill: #f8f9fb;\n}\n#fp .nm {\n  font-weight: 600;\n  fill: #1f2229;\n}\n#fp .cap {\n  font-size: 11px;\n  fill: #5c6270;\n}\n#fp .secl {\n  font-size: 11px;\n  font-weight: 700;\n  fill: #4a4f5a;\n  cursor: pointer;\n}\n#fp .secl:hover {\n  fill: #15171c;\n  text-decoration: underline;\n}\n#back {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 34px;\n  height: 34px;\n  padding: 0;\n  border: 0;\n  border-radius: 50%;\n  background: #fff;\n  color: #15171c;\n  cursor: pointer;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);\n}\n#back:hover {\n  background: #eceef2;\n}\n#back:disabled {\n  background: none;\n  box-shadow: none;\n  color: #a3a8b3;\n  cursor: default;\n}\n#view {\n  position: relative;\n}\n#view.zooming {\n  overflow: hidden;\n}\n#view .ghost {\n  position: absolute;\n  left: 0;\n  top: 0;\n  pointer-events: none;\n}\n#fp .onfn,\n#fp .grp {\n  pointer-events: none;\n}\n#fp rect.onfn,\n#fp .tinted > rect.pb {\n  fill: #fff;\n  fill-opacity: 0.75;\n}\n#fp .fnname {\n  font-weight: 600;\n  fill: #1b1d22;\n  pointer-events: none;\n}\n#fp .fncap {\n  font-size: 12px;\n  fill: #1b1d22;\n  opacity: 0.7;\n  pointer-events: none;\n}\n#fp .sec {\n  cursor: pointer;\n}\n.hit,\n.go {\n  cursor: pointer;\n}\n#fp .go:hover > rect.folderLot {\n  fill: #dfe3ea;\n}\n#fp .sec ~ .go:hover > rect.folderLot {\n  fill: #f1f3f7;\n}\n#stage .hit,\n#stage .go {\n  transition: opacity 0.2s ease;\n}\n#stage .dim {\n  opacity: 0.35;\n}\n#stage rect.treemapLeaf {\n  transition:\n    stroke 0.2s ease,\n    stroke-width 0.2s ease,\n    fill 0.2s ease;\n}\n#stage .hit > text,\n#stage .hit > .pb {\n  transition: opacity 0.2s ease;\n}\n#stage .hit.ovon > text:not(.pb) {\n  opacity: 0 !important;\n}\n#stage #fp .uses > rect.treemapLeaf {\n  stroke: #5b6478 !important;\n  stroke-width: 2px !important;\n}\n#stage #fp .far > rect.treemapLeaf {\n  stroke: #8d95a5 !important;\n  stroke-width: 1.5px !important;\n  stroke-dasharray: 6 5;\n}\n#stage #fp .self > rect.treemapLeaf {\n  stroke: #2d3340 !important;\n  stroke-width: 2px !important;\n}\n#stage .via {\n  font-size: 11px;\n  font-weight: 600;\n  fill: #5c6270;\n}\n.ov {\n  opacity: 0;\n  transition: opacity 0.2s ease;\n}\n.ov.in {\n  opacity: 1;\n}\n#side > * {\n  animation: rise 0.2s ease both;\n}\n@keyframes rise {\n  from {\n    opacity: 0;\n    transform: translateY(4px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  #stage *,\n  #side > *,\n  #stage svg {\n    transition: none !important;\n    animation: none !important;\n  }\n}\n#side li[data-i] > span:not(.m) {\n  overflow-wrap: anywhere;\n  line-height: 1.35;\n  font-size: 14px;\n}\n#side li[data-i] span .m {\n  display: block;\n  font-size: 12px;\n}\n#side li[data-p] {\n  grid-template-columns: minmax(0, 1fr) auto;\n  align-items: start;\n}\n#side li[data-p] b {\n  display: block;\n  font-size: 14px;\n  line-height: 1.5;\n  font-weight: 600;\n  overflow-wrap: anywhere;\n}\n#side li .tags {\n  display: flex;\n  gap: 3px;\n  padding-top: 3px;\n}\n#side li .tags .pill {\n  margin: 0;\n  padding: 3px 6px;\n  font-size: 10px;\n}\n#side li small {\n  display: block;\n  color: #5c6270;\n  font-size: 12px;\n  overflow-wrap: anywhere;\n}\nh2 {\n  font-size: 12px;\n  font-weight: 600;\n  color: #5c6270;\n  margin: 20px 0 0;\n  padding-top: 12px;\n  border-top: 1px solid #dfe2e8;\n}\nh2 + ul {\n  margin-top: 6px;\n}\n.pill {\n  display: inline-block;\n  font: 700 12px/1 system-ui;\n  padding: 4px 7px;\n  border-radius: 999px;\n  margin: 8px 4px 0 0;\n  color: #1b1d22;\n}\nul {\n  list-style: none;\n  padding: 0;\n  margin: 12px 0 0;\n}\nli {\n  display: grid;\n  grid-template-columns: 12px minmax(0, 1fr) auto;\n  gap: 8px;\n  align-items: center;\n  padding: 3px 0;\n}\nli i {\n  width: 12px;\n  height: 12px;\n  border-radius: 3px;\n}\n.fn {\n  pointer-events: auto;\n}\n.fnhit {\n  cursor: pointer;\n}\n#tip {\n  position: fixed;\n  z-index: 9;\n  pointer-events: none;\n  background: #1f2229;\n  color: #fff;\n  font:\n    600 12px/1.3 system-ui,\n    sans-serif;\n  padding: 6px 9px;\n  border-radius: 9px;\n  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);\n  display: flex;\n  gap: 7px;\n  align-items: center;\n  opacity: 0;\n  transform: translateY(3px);\n  transition:\n    opacity 0.12s ease,\n    transform 0.12s ease;\n  max-width: 320px;\n}\n#tip.on {\n  opacity: 1;\n  transform: none;\n}\n#tip .m {\n  color: #b9bdc7;\n  font-weight: 500;\n}\n#tip .pill {\n  margin: 0;\n  padding: 2px 6px;\n  font-size: 10px;\n}\n.fnhit:hover {\n  filter: brightness(1.06);\n}\n#side li[data-i],\n#side li[data-p] {\n  cursor: pointer;\n  border-radius: 8px;\n  margin: 0 -6px;\n  padding: 3px 6px;\n}\n#side li[data-i]:hover,\n#side li[data-p]:hover,\n#side li.hov,\n#side li.open {\n  background: #e6e8ee;\n}\n#code {\n  min-width: 0;\n  border-radius: 18px;\n  padding: 14px 16px 16px;\n  animation: rise 0.2s ease both;\n}\n#code header {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-bottom: 10px;\n}\n#code header b {\n  font-size: 16px;\n}\n#code header .pill {\n  margin: 0;\n}\n#code header button {\n  margin-left: auto;\n  border: 0;\n  border-radius: 999px;\n  width: 28px;\n  height: 28px;\n  font-size: 16px;\n  cursor: pointer;\n  color: #4a4f5a;\n}\n#code header button:hover {\n  background: #e0e3ea;\n}\n#code pre {\n  margin: 0;\n  max-height: 360px;\n  overflow: auto;\n  background: #fff;\n  border-radius: 12px;\n  padding: 12px 0;\n  font:\n    13px/1.55 ui-monospace,\n    SFMono-Regular,\n    Menlo,\n    monospace;\n  counter-reset: ln var(--start);\n}\n#code pre span {\n  display: block;\n  padding: 0 14px 0 0;\n  white-space: pre;\n}\n#code pre span::before {\n  counter-increment: ln;\n  content: counter(ln);\n  display: inline-block;\n  width: 3.2em;\n  padding-right: 1em;\n  text-align: right;\n  color: #a3a8b3;\n  user-select: none;\n}"}]}, {"path": "accountability/editor.js", "uses": [], "lines": 157, "fns": [{"name": "say", "origin": "ai", "agent": null, "lines": 11, "start": 11, "code": "function say(text, action, run, bad) {\n  note.className = bad ? \"bad\" : \"\";\n  note.hidden = false;\n  note.textContent = text;\n  if (action) {\n    const b = document.createElement(\"button\");\n    b.textContent = action;\n    b.onclick = run;\n    note.append(b);\n  }\n}"}, {"name": "agentOf", "origin": "ai", "agent": null, "lines": 1, "start": 22, "code": "const agentOf = (x) => x.agent || null,"}, {"name": "count", "origin": "ai", "agent": null, "lines": 1, "start": 23, "code": "count = (n, word) => n + \" \" + word + (n === 1 ? \"\" : \"s\");"}, {"name": "unsaved", "origin": "ai", "agent": null, "lines": 4, "start": 25, "code": "const unsaved = () =>\n  D.files.flatMap((f) =>\n    f.fns.filter((x) => x.origin !== x.saved.origin || agentOf(x) !== x.saved.agent).map((x) => ({ f, x })),\n  );"}, {"name": "change", "origin": "ai", "agent": null, "lines": 17, "start": 30, "code": "function change(changes, undoing) {\n  changes = changes.filter((c) => c.x.origin !== c.origin || agentOf(c.x) !== c.agent);\n  if (!changes.length) return;\n  if (!undoing) undos.push(changes.map((c) => ({ x: c.x, origin: c.x.origin, agent: agentOf(c.x) })));\n  changes.forEach((c) => {\n    c.x.origin = c.origin;\n    c.x.agent = c.agent;\n  });\n  refresh();\n  const what = changes.length === 1 ? changes[0].x.name : count(changes.length, \"function\");\n  say(\n    undoing ? \"Undone: \" + what : what + \" marked \" + (NAMES[changes[0].origin] || changes[0].origin),\n    undos.length ? \"Undo\" : null,\n    undo,\n  );\n  save();\n}"}, {"name": "undo", "origin": "ai", "agent": null, "lines": 4, "start": 47, "code": "function undo() {\n  const last = undos.pop();\n  if (last) change(last, true);\n}"}, {"name": "mark", "origin": "ai", "agent": null, "lines": 2, "start": 129, "code": "const mark = (fns, origin) =>\n  change(fns.map((x) => ({ x, origin, agent: origin === \"human\" || origin === \"unknown\" ? null : agentOf(x) })));"}, {"name": "refresh", "origin": "ai", "agent": null, "lines": 6, "start": 131, "code": "function refresh() {\n  const at = document.activeElement?.closest?.(\"#side li[data-i]\")?.dataset.i;\n  render();\n  markCode();\n  if (at != null) side.querySelector(`li[data-i=\"${at}\"] select`)?.focus({ preventScroll: true });\n}"}, {"name": "buttons", "origin": "ai", "agent": null, "lines": 16, "start": 137, "code": "function buttons(label, now, run) {\n  const d = document.createElement(\"div\");\n  d.className = \"marks\";\n  d.setAttribute(\"role\", \"group\");\n  d.setAttribute(\"aria-label\", label);\n  Object.keys(D.tags).forEach((o) => {\n    const b = document.createElement(\"button\");\n    b.textContent = D.tags[o];\n    b.title = label + \" \" + NAMES[o];\n    b.style.backgroundColor = col(o);\n    b.setAttribute(\"aria-pressed\", now === o);\n    b.onclick = () => run(o);\n    d.append(b);\n  });\n  return d;\n}"}, {"name": "fullName", "origin": "ai", "agent": null, "lines": 4, "start": 154, "code": "const fullName = (o) => {\n  const s = NAMES[o] || o;\n  return s[0].toUpperCase() + s.slice(1);\n};"}, {"name": "openMenu", "origin": "ai", "agent": null, "lines": 30, "start": 166, "code": "function openMenu(label, at) {\n  const n = label.fns.length,\n    p = document.createElement(\"p\");\n  p.textContent =\n    \"Change \" +\n    (n === 1 ? label.fns[0].name : \"all \" + n + \" \" + (D.tags[label.origin] || label.origin) + \" functions here\") +\n    \" to\";\n  menu.replaceChildren(\n    p,\n    ...Object.keys(D.tags)\n      .filter((o) => o !== label.origin)\n      .map((o) => {\n        const b = document.createElement(\"button\");\n        b.textContent = fullName(o);\n        b.style.backgroundColor = col(o);\n        b.onclick = () => {\n          menu.hidden = true;\n          mark(label.fns, o);\n        };\n        return b;\n      }),\n  );\n  menu.hidden = false;\n  const r = at.getBoundingClientRect(),\n    w = menu.offsetWidth,\n    h = menu.offsetHeight;\n  menu.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + \"px\";\n  menu.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + \"px\";\n  menu.querySelector(\"button\").focus({ preventScroll: true });\n}"}, {"name": "markCode", "origin": "ai", "agent": null, "lines": 7, "start": 260, "code": "function markCode() {\n  if (!openFn) return;\n  const x = openFn;\n  code\n    .querySelector(\"header .pill,header .marks\")\n    .replaceWith(buttons(\"Mark \" + x.name + \" as\", x.origin, (o) => mark([x], o)));\n}"}, {"name": "post", "origin": "ai", "agent": "claude-opus-5-6", "lines": 12, "start": 51, "code": "async function post(path, data, failed) {\n  try {\n    const r = await fetch(path, {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify(data),\n    });\n    return await r.json();\n  } catch (e) {\n    return { error: failed };\n  }\n}"}, {"name": "save", "origin": "ai", "agent": "claude-opus-5-6", "lines": 42, "start": 63, "code": "async function save(again) {\n  if (saving) return;\n  const sent = unsaved().map(({ f, x }) => ({ f, x, origin: x.origin, agent: agentOf(x) }));\n  if (!sent.length) return;\n  saving = true;\n  const answer = await post(\n    \"/save\",\n    sent.map((c) => ({ path: c.f.path, function: c.x.name, origin: c.origin, agent: c.agent, was: c.x.saved })),\n    \"Not saved: the editor is not running. Start accountability/editor.py again, then press Try again.\",\n  );\n  saving = false;\n  if (answer.error) return say(answer.error, \"Try again\", () => save(true), true);\n  const left = sent.filter((c, i) => answer.skipped.includes(i));\n  sent.forEach((c) => {\n    if (!left.includes(c)) c.x.saved = { origin: c.origin, agent: c.agent };\n  });\n  if (left.length) {\n    left.forEach((c) => {\n      c.x.origin = c.x.saved.origin;\n      c.x.agent = c.x.saved.agent;\n    });\n    undos.length = 0;\n    refresh();\n    say(\n      \"Saved \" +\n        (sent.length - left.length) +\n        \" of \" +\n        count(sent.length, \"change\") +\n        \". Changed in the log meanwhile, so not saved: \" +\n        left\n          .slice(0, 3)\n          .map((c) => c.x.name)\n          .join(\", \") +\n        (left.length > 3 ? \" and \" + (left.length - 3) + \" more\" : \"\") +\n        \". Reload to see them as they are now.\",\n      \"Reload\",\n      () => location.reload(),\n      true,\n    );\n  } else if (again) say(\"Saved \" + count(sent.length, \"change\"), undos.length ? \"Undo\" : null, undo);\n  save();\n} // changes made while this was saving"}]}, {"path": "accountability/editor.py", "uses": ["accountability/map.py", "accountability/shared.py"], "lines": 65, "fns": [{"name": "state", "origin": "ai", "agent": null, "lines": 2, "start": 29, "code": "def state(entry):\n    return entry[\"origin\"].lower(), entry.get(\"agent\") or None"}, {"name": "save", "origin": "ai", "agent": "claude-opus-5-6", "lines": 21, "start": 33, "code": "def save(changes):\n    \"\"\"Applies [{path, function, origin, agent, was: {origin, agent}}] to the log. Returns the positions of the\n    changes left out because the function's entry is gone or no longer what it was.\"\"\"\n    skipped = []\n    with open(LOG, \"r+\", encoding=\"utf-8\") as file:\n        fcntl.flock(file, fcntl.LOCK_EX)  # same lock as the accountability hook, held from reading to writing\n        log = json.load(file)\n        for i, change in enumerate(changes):\n            entry = next((e for e in log.get(change[\"path\"], []) if e[\"function\"] == change[\"function\"]), None)\n            if entry is None or state(entry) != state(change[\"was\"]):\n                skipped.append(i)\n                continue\n            if change[\"origin\"] not in NAMES:\n                raise ValueError(f\"unknown origin {change['origin']}\")\n            entry[\"origin\"] = NAMES[change[\"origin\"]]\n            entry[\"agent\"] = change[\"agent\"]\n        text = json.dumps(log, indent=2)  # as the hook writes it; made first, so an error leaves the file alone\n        file.seek(0)\n        file.write(text)\n        file.truncate()\n    return skipped"}, {"name": "Handler.answer", "origin": "ai", "agent": null, "lines": 8, "start": 57, "code": "def answer(self, status, text, kind):\n    body = text.encode()\n    self.send_response(status)\n    self.send_header(\"Content-Type\", f\"{kind}; charset=utf-8\")\n    self.send_header(\"Content-Length\", str(len(body)))\n    self.send_header(\"Cache-Control\", \"no-store\")\n    self.end_headers()\n    self.wfile.write(body)"}, {"name": "Handler.allowed", "origin": "ai", "agent": null, "lines": 7, "start": 66, "code": "def allowed(self):\n    \"\"\"Only this computer's own address, so that other websites open in the browser can't read or edit the log.\"\"\"\n    port = self.server.server_address[1]\n    if self.headers.get(\"Host\") in (f\"127.0.0.1:{port}\", f\"localhost:{port}\"):\n        return True\n    self.answer(403, \"Forbidden\", \"text/plain\")\n    return False"}, {"name": "Handler.do_GET", "origin": "ai", "agent": "claude-opus-5-6", "lines": 10, "start": 74, "code": "def do_GET(self):\n    if not self.allowed():\n        return\n    if self.path != \"/\":\n        return self.answer(404, \"Not found\", \"text/plain\")\n    self.answer(\n        200,\n        page(*load(), asset(\"editor.css\"), f\"const NAMES={json.dumps(NAMES)};\\n{asset('editor.js')}\"),\n        \"text/html\",\n    )"}, {"name": "Handler.do_POST", "origin": "ai", "agent": "claude-opus-5-6", "lines": 15, "start": 85, "code": "def do_POST(self):\n    if not self.allowed():\n        return\n    if self.path not in (\"/save\", \"/export\") or self.headers.get(\"Content-Type\") != \"application/json\":\n        return self.answer(404, \"Not found\", \"text/plain\")\n    try:\n        if self.path == \"/export\":\n            status, result = 200, {\"files\": accountability_map.write(), \"folder\": os.getcwd()}\n        else:\n            changes = json.loads(self.rfile.read(int(self.headers[\"Content-Length\"])))\n            status, result = 200, {\"skipped\": save(changes)}\n    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:\n        what = \"Not saved\" if self.path == \"/save\" else \"Nothing created\"\n        status, result = 400, {\"error\": f\"{what}: {type(error).__name__}: {error}\"}\n    self.answer(status, json.dumps(result), \"application/json\")"}, {"name": "Handler.log_message", "origin": "ai", "agent": null, "lines": 2, "start": 101, "code": "def log_message(self, *args):\n    pass"}]}], "tags": {"human": "H", "ai with human oversight": "AIH", "ai": "AI", "unknown": "U"}, "colors": {"human": "#84C2EE", "ai with human oversight": "#F2D477", "ai": "#B69AE8", "unknown": "#CDD1DA"}},
+    view = document.getElementById("view"),
+    side = document.getElementById("side"),
+    crumbs = document.getElementById("crumbs");
+  const MAX_ITEMS = 40,
+    MAX_FUNCTIONS = 16, // in a file that is not opened; fewer if its tile is small, as each function gets about FUNCTION_AREA
+    FUNCTION_AREA = 2000;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";"),
+    col = (o) => D.colors[o] || "#dddddd",
+    pill = (o, title = "") =>
+      `<span class="pill" style="background:${col(o)}" title="${title}">${esc(D.tags[o] || o)}</span>`;
+  const NS = "http://www.w3.org/2000/svg",
+    mk = (t, a) => {
+      const e = document.createElementNS(NS, t);
+      for (const k in a) e.setAttribute(k, a[k]);
+      return e;
+    };
+  const byPath = {};
+  D.files.forEach((f) => (byPath[f.path] = f));
+  const tagsOf = (fns) => Object.keys(D.tags).filter((o) => fns.some((x) => x.origin === o)),
+    tags = (f) => tagsOf(f.fns);
+  let pinned = null,
+    kept = null,
+    shown,
+    shownFile = null,
+    map = new Map(),
+    dirLots = new Map(); // kept: the file pinned with the pin; pinned: the file that stays shown, which is kept, else the open one
+  const more = new Map(); // folder -> its "+N more" group, kept so it stays the same object
+
+  // ---- folder tree: chains of single folders are merged ("src/app/core"), sizes and functions are summed up
+  const node = (name, path, parent) => ({ name, path, parent, dirs: new Map(), files: [] });
+  const root = node("", "", null);
+  D.files.forEach((f) => {
+    let n = root;
+    const parts = f.path.split("/");
+    parts.slice(0, -1).forEach((p, i) => {
+      if (!n.dirs.has(p)) n.dirs.set(p, node(p, parts.slice(0, i + 1).join("/"), n));
+      n = n.dirs.get(p);
+    });
+    n.files.push(f);
+  });
+  (function prep(n) {
+    for (const [k, d] of [...n.dirs]) {
+      let c = d;
+      while (!c.files.length && c.dirs.size === 1) {
+        const only = [...c.dirs.values()][0];
+        only.name = c.name + "/" + only.name;
+        c = only;
+      }
+      c.parent = n;
+      n.dirs.delete(k);
+      n.dirs.set(c.name, c);
+      prep(c);
+    }
+    n.files.forEach((f) => (f.node = n));
+    n.fns = [...n.files.flatMap((f) => f.fns), ...[...n.dirs.values()].flatMap((d) => d.fns)];
+    n.lines = n.fns.reduce((s, x) => s + x.lines, 0);
+    n.count = n.files.length + [...n.dirs.values()].reduce((s, d) => s + d.count, 0);
+  })(root);
+  const inside = new Map(),
+    filesIn = (n) => {
+      if (!inside.has(n))
+        inside.set(
+          n,
+          n.group
+            ? n.group.flatMap((i) => (i.f ? [i.f] : filesIn(i.d)))
+            : [...n.files, ...[...n.dirs.values()].flatMap(filesIn)],
+        );
+      return inside.get(n);
+    };
+
+  // what a folder shows: its folders and files; past MAX_ITEMS the smallest are grouped into one "+N more" lot
+  function items(n, most = MAX_ITEMS) {
+    let it = n.group || [
+      ...[...n.dirs.values()].map((d) => ({ d, v: d.lines, fns: d.fns })),
+      ...n.files.map((f) => ({ f, v: f.lines, fns: f.fns })),
+    ];
+    if (!n.group && it.length > most) {
+      const key = most === MAX_ITEMS ? n : n.path + "|" + most;
+      it = [...it].sort((a, b) => b.v - a.v);
+      const rest = it.slice(most - 1);
+      it = it.slice(0, most - 1);
+      if (!more.has(key)) {
+        const g = {
+          name: "+" + rest.length + " more",
+          path: n.path,
+          parent: n,
+          group: rest,
+          dirs: new Map(),
+          files: [],
+        };
+        g.fns = rest.flatMap((i) => i.fns);
+        g.lines = rest.reduce((s, i) => s + i.v, 0);
+        g.count = rest.reduce((s, i) => s + (i.f ? 1 : i.d.count), 0);
+        more.set(key, g);
+      }
+      const g = more.get(key);
+      it.push({ g, v: g.lines, fns: g.fns });
+    }
+    return it;
+  }
+  // the functions of a file, in the same way. They need no room for labels (fns), as their colour says it; "+N more" and a file without functions do
+  const functions = (f) => (most) => {
+    const all = f.fns.map((x) => ({ x0: x, v: x.lines, fns: whole(f) ? [x] : [] }));
+    if (all.length <= most) return all;
+    const rest = all.sort((a, b) => b.v - a.v).splice(most - 1);
+    return [...all, { rest, v: rest.reduce((s, i) => s + i.v, 0), fns: rest.map((i) => i.x0) }];
+  };
+  // lays tiles out so that each has room for its name and all its labels, which are the same size on all of them: if some do not,
+  // the small ones get bigger, then the labels get smaller, then the smallest tiles are grouped, from `from` tiles down to `to`.
+  // Null if even that is not enough. free: tiles that need no check
+  function place(list, from, to, x, y, w, h, gap, free = () => false) {
+    for (let k = Math.max(1, from); k >= Math.max(1, to); k = Math.min(k - 1, Math.floor(k * 0.85))) {
+      if (k * 420 > w * h) continue;
+      const it = list(k),
+        vs = it.map((i) => i.v),
+        mean = vs.reduce((a, b) => a + b, 0) / vs.length;
+      const tries = [Math.min(0.25 * Math.max(...vs), 0.5 * mean), 0.75 * mean, mean].map((least) =>
+        squarify(
+          it.map((i) => ({ ...i, v: Math.max(i.v, least, 1) })),
+          x,
+          y,
+          w,
+          h,
+        ),
+      );
+      for (const s of LABELS) {
+        const out = tries.find((all) => all.every((q) => free(q) || labels(q.fns, q.w - gap, q.h - gap, s).ok));
+        if (out) return out.map((q) => ({ ...q, s }));
+      }
+    }
+    return null;
+  }
+
+  // the treemap: tiles whose area is their value, folders first, then by size, and "+N more" at the end, which is the bottom right.
+  // With few tiles two may swap places if that gives better shapes. Best is a bit wider than high, as names are, and higher than wide counts double
+  const WIDE = 1.7,
+    rank = (i) => (i.g || i.rest ? 2 : i.d ? 0 : 1);
+  function squarify(items, x, y, w, h) {
+    const sum = items.reduce((s, i) => s + i.v, 0),
+      n = items.length;
+    if (!sum || w <= 0 || h <= 0) return [];
+    const all = items.map((i) => ({ ...i, a: (i.v / sum) * w * h })).sort((a, b) => rank(a) - rank(b) || b.a - a.a);
+    let best = rows(all, x, y, w, h);
+    if (n <= 8)
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++)
+          if (rank(all[i]) === rank(all[j])) {
+            const swapped = [...all];
+            swapped[i] = all[j];
+            swapped[j] = all[i];
+            const r = rows(swapped, x, y, w, h);
+            if (r.cost < best.cost - 1e-9) best = r;
+          }
+    return best.out;
+  }
+  // tiles in this order, placed in rows along the left or the top of what is left.
+  // It tries many ways to cut the rows, keeps the most promising ones for each number of tiles placed, and takes the one with the best shapes
+  function rows(all, x, y, w, h) {
+    const n = all.length,
+      keep = Math.max(3, Math.min(16, Math.floor(640 / n))),
+      ways = Array.from({ length: n + 1 }, () => []);
+    ways[0].push({ x, y, w, h, cost: 0 });
+    for (let i = 0; i < n; i++)
+      for (const s of ways[i].sort((a, b) => a.rank - b.rank).slice(0, keep))
+        for (const left of [true, false]) {
+          const side = left ? s.h : s.w;
+          let area = 0;
+          for (let j = i; j < n; j++) {
+            area += all[j].a;
+            const t = area / side;
+            if (j > i && t * (j - i + 1) > 5 * side) break; // the row's tiles only get flatter from here
+            let cost = s.cost;
+            for (let k = i; k <= j; k++) {
+              const l = all[k].a / t,
+                shape = (left ? t / l : l / t) / WIDE;
+              cost += Math.max(shape, 1 / shape) ** 2 * (shape * WIDE < 1 ? 2 : 1);
+            }
+            const r = left ? { x: s.x + t, y: s.y, w: s.w - t, h: s.h } : { x: s.x, y: s.y + t, w: s.w, h: s.h - t },
+              m = n - 1 - j,
+              rest = r.w / r.h / WIDE,
+              long = m ? Math.max(rest, 1 / rest) / m : 1;
+            ways[j + 1].push({ ...r, cost, rank: cost + m * Math.max(0, long - 1) ** 2, from: s, i, j, t, left });
+          }
+        }
+    const out = [],
+      last = ways[n].reduce((a, b) => (b.cost < a.cost ? b : a));
+    for (let s = last; s.from; s = s.from) {
+      let o = 0;
+      for (let k = s.i; k <= s.j; k++) {
+        const l = all[k].a / s.t;
+        out.push(
+          s.left
+            ? { ...all[k], x: s.from.x, y: s.from.y + o, w: s.t, h: l }
+            : { ...all[k], x: s.from.x + o, y: s.from.y, w: l, h: s.t },
+        );
+        o += l;
+      }
+    }
+    return { out, cost: last.cost };
+  }
+  function fit(t, s, max, min = 11) {
+    t.textContent = s;
+    let fs = parseFloat(getComputedStyle(t).fontSize) || 14;
+    try {
+      while (t.getBBox().width > max && fs > min) {
+        fs--;
+        t.style.fontSize = fs + "px";
+      }
+      t.style.fontSize = fs + "px";
+      while (t.getBBox().width > max && s.length > 1) {
+        s = s.slice(0, -1);
+        t.textContent = s + "…";
+      }
+    } catch (e) {}
+  }
+
+  // ---- drawing one folder level: subfolders as sections with their contents, deeper folders as folder lots
+  let cur = root,
+    svg,
+    zoomed = null;
+  const tiles = new Map(); // zoomed: the file that fills the map; tiles: file or folder -> where it is drawn
+  // the origin labels, in a row at the bottom right, or more rows if the tile is narrow; smaller ones if there is no room next to the name
+  const LABELS = [
+    {
+      h: 17,
+      font: 11,
+      char: 7,
+      pad: 12,
+      gap: 4,
+      edge: 7,
+      low: 4,
+      foot: 6,
+      side: 10,
+      minW: 44,
+      minH: 30,
+      roomy: 32,
+      beside: 40,
+      line: 18,
+    },
+    {
+      h: 13,
+      font: 9,
+      char: 5.6,
+      pad: 7,
+      gap: 3,
+      edge: 4,
+      low: 1,
+      foot: 3,
+      side: 6,
+      minW: 26,
+      minH: 19,
+      roomy: 24,
+      beside: 26,
+      line: 12,
+    },
+  ];
+  function labels(fns, w, h, s) {
+    const has = tagsOf(fns),
+      none = { rows: [], high: 0, wide: 0, spots: [{ w, h }] };
+    if (!has.length) return { ...none, ok: w >= 30 && h >= 14 }; // only a name
+    const rows = [];
+    has.forEach((o) => {
+      const width = D.tags[o].length * s.char + s.pad,
+        last = rows[rows.length - 1];
+      if (last && last.width + s.gap + width <= w - 2 * s.edge) {
+        last.all.push({ o, width });
+        last.width += s.gap + width;
+      } else rows.push({ all: [{ o, width }], width });
+    });
+    const widest = Math.max(...rows.map((r) => r.width)),
+      high = rows.length * (s.h + 3) + s.foot,
+      wide = widest + s.side,
+      above = { w, h: h - high },
+      beside = { w: w - wide, h };
+    const spots =
+      w >= s.minW && h >= s.minH && widest <= w - 2 * s.edge
+        ? [above.h >= s.roomy && above, beside.w >= s.beside && h >= high && beside, above.h >= s.line && above].filter(
+            Boolean,
+          ) // where the name can go, best first
+        : [];
+    return spots.length ? { rows, high, wide, spots, ok: true } : { ...none, ok: false };
+  }
+  function badges(g, fns, w, h, s, cls = "pb") {
+    const { rows } = labels(fns, w, h, s);
+    rows.forEach((row, i) => {
+      let x = w - s.edge - row.width;
+      const y = h - s.low - (rows.length - i) * (s.h + 3);
+      row.all.forEach(({ o, width }) => {
+        const label = { fns: fns.filter((n) => n.origin === o), origin: o }; // label: for the editor
+        const r = mk("rect", { class: cls, x, y, width, height: s.h, rx: s.h / 2, fill: col(o) }),
+          t = mk("text", {
+            class: cls,
+            x: x + width / 2,
+            y: y + s.h / 2,
+            "text-anchor": "middle",
+            "dominant-baseline": "central",
+            "font-size": s.font,
+            "font-weight": 700,
+            fill: "#1b1d22",
+          });
+        t.textContent = D.tags[o];
+        r.label = t.label = label;
+        g.append(r, t);
+        x += width + s.gap;
+      });
+    });
+  }
+  function lot(parent, q, name, cls, caption) {
+    const w = Math.max(0, q.w - 4),
+      h = Math.max(0, q.h - 4),
+      g = mk("g", { transform: `translate(${q.x + 2},${q.y + 2})`, class: cls });
+    g.labelSize = q.s;
+    g.append(
+      mk("rect", {
+        class: "treemapLeaf" + (cls === "hit" ? "" : " folderLot"),
+        width: w,
+        height: h,
+        rx: 8,
+      }),
+    );
+    parent.append(g);
+    const { w: wide, h: room } = labels(q.fns, w, h, q.s).spots[0],
+      mid = room / 2,
+      max = wide - (wide < 60 ? 6 : 12); // keep the name clear of the labels
+    const t = mk("text", {
+      class: "nm",
+      x: wide / 2,
+      y: mid - (caption && room > 60 ? 7 : 0),
+      "text-anchor": "middle",
+      "dominant-baseline": "middle",
+    });
+    t.style.fontSize = Math.max(wide < 60 || room < 16 ? 9 : 11, Math.min(18, wide / 5, room / 3)) + "px";
+    g.append(t);
+    fit(t, name, max, 9);
+    if (caption && room > 60) {
+      const c = mk("text", {
+        class: "cap",
+        x: wide / 2,
+        y: mid + 12,
+        "text-anchor": "middle",
+        "dominant-baseline": "middle",
+      });
+      g.append(c);
+      fit(c, caption, max, 10);
+    }
+    badges(g, q.fns, w, h, q.s);
+    return g;
+  }
+  const opens = (q) => q.d && q.w > 130 && q.h > 90; // a folder big enough to show what is in it
+  const level = (n, x, y, w, h, depth) => {
+    const count = items(n).length;
+    return place(
+      (k) => items(n, k),
+      count,
+      depth ? 1 : count,
+      x,
+      y,
+      w,
+      h,
+      4,
+      (q) => !depth && opens(q),
+    );
+  };
+  function draw(parent, all, depth) {
+    all.forEach((q) => {
+      const inner = !depth && opens(q) && level(q.d, 4, 22, q.w - 12, q.h - 30, 1);
+      if (q.f) {
+        const g = lot(parent, q, base(q.f), "hit");
+        map.set(g, q.f);
+        tiles.set(q.f, g);
+      } else if (inner) {
+        const s = mk("g", { transform: `translate(${q.x + 2},${q.y + 2})` });
+        parent.append(s);
+        tiles.set(q.d, s);
+        s.append(mk("rect", { class: "sec", width: q.w - 4, height: q.h - 4, rx: 14 }));
+        const t = mk("text", { class: "secl", x: 9, y: 16 });
+        s.append(t);
+        fit(t, q.d.name + "/", q.w - 24, 10);
+        s.firstChild.onclick = t.onclick = (e) => {
+          e.stopPropagation();
+          go(q.d);
+        };
+        draw(s, inner, 1);
+      } else {
+        const d = q.d || q.g,
+          g = lot(parent, q, q.d ? d.name + "/" : d.name, "go", d.count + (d.count === 1 ? " file" : " files"));
+        dirLots.set(g, d);
+        tiles.set(d, g);
+      }
+    });
+  }
+
+  // ---- a file filling the map: a tile for each function
+  function drawFile(f, all) {
+    all.forEach((q) => {
+      const x = q.x0,
+        w = Math.max(0, q.w - 6),
+        h = Math.max(0, q.h - 6),
+        g = mk("g", { transform: `translate(${q.x + 3},${q.y + 3})` });
+      svg.append(g);
+      g.append(fnRect(f, x, w, h, 8));
+      const labelled = (w >= 90 && h >= 48) || whole(f),
+        l = labelled ? { ...q, fns: [x], s: whole(f) ? q.s : LABELS[0] } : q; // the bigger ones also have their label, to press in the editor
+      const size = Math.max(w < 60 || h < 34 ? 9 : 11, Math.min(22, w / 9, h / 3)),
+        pad = fnName(g, x.name, l, w, h, size);
+      if (h > size + 34 && w > 60) {
+        const c = mk("text", { class: "fncap", x: pad, y: size + pad + 18 });
+        g.append(c);
+        const n = whole(f) ? (x.code == null || x.note ? 0 : x.code.split("\n").length) : x.lines;
+        fit(c, n ? n + (n === 1 ? " line" : " lines") : "Show text", w - 2 * pad - (labelled ? 45 : 0), 10);
+      }
+      badges(g, l.fns, w, h, l.s, "pb onfn");
+    });
+  }
+  // a function's tile, which shows its code when clicked
+  function fnRect(f, x, width, height, rx) {
+    const r = mk("rect", { class: "fn fnhit", width, height, rx, fill: col(x.origin) });
+    r.fnRef = x;
+    r.addEventListener("click", (e) => {
+      e.stopPropagation();
+      showCode(f, x);
+    });
+    return r;
+  }
+  // a function's name at the top left of its tile, clear of its label; returns its distance from the edge
+  function fnName(g, name, q, w, h, size) {
+    const room = labels(q.fns, w, h, q.s).spots[0],
+      pad = w < 60 ? 4 : w < 120 ? 7 : 10,
+      t = mk("text", { class: "fnname", x: pad, y: Math.min(room.h / 2 + size * 0.35, size + pad - 1) });
+    t.style.fontSize = size + "px";
+    g.append(t);
+    fit(t, name, room.w - 2 * pad + 2, 9);
+    if (q.rest && t.textContent !== name) t.textContent = name.split(" ")[0]; // "+5" rather than "+5 mo…"
+    return pad;
+  }
+
+  // ---- zooming: the clicked tile grows until it fills the map, and shrinks back on the way out
+  const outer = (t) => (t.node ? folderOf(t) : t.parent); // the folder around a file or folder
+  function zoom(inner, inward, change) {
+    const before = svg,
+      place = () => {
+        for (let t = inner; t; t = outer(t)) {
+          const g = tiles.get(t);
+          if (!g) continue;
+          const a = g.querySelector("rect.treemapLeaf,rect.sec").getBoundingClientRect(),
+            b = svg.getBoundingClientRect();
+          return { x: a.x - b.x, y: a.y - b.y, w: a.width, h: a.height, W: b.width, H: b.height };
+        }
+      };
+    const from = inward && place();
+    change();
+    const r = inward ? from : place();
+    if (!r || !r.w || !r.h || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    const small = `translate(${r.x}px,${r.y}px) scale(${r.w / r.W},${r.h / r.H})`,
+      large = `scale(${r.W / r.w},${r.H / r.h}) translate(${-r.x}px,${-r.y}px)`,
+      full = "none",
+      now = svg,
+      timing = { duration: 380, easing: "cubic-bezier(.4,0,.2,1)", fill: "both" };
+    before.classList.add("ghost");
+    view.append(before);
+    view.classList.add("zooming");
+    [before, now].forEach((s) => (s.style.transformOrigin = "0 0"));
+    before.animate(
+      [
+        { transform: full, opacity: 1 },
+        { transform: inward ? large : small, opacity: 0 },
+      ],
+      timing,
+    );
+    const a = now.animate(
+      [
+        { transform: inward ? small : large, opacity: 0 },
+        { transform: full, opacity: 1 },
+      ],
+      timing,
+    );
+    setTimeout(() => {
+      a.cancel();
+      before.remove();
+      now.style.animation = "none";
+      if (svg === now) view.classList.remove("zooming");
+    }, 400);
+  }
+  function around(t) {
+    const all = [];
+    for (; t; t = outer(t)) all.push(t);
+    return all;
+  }
+  function setFolder(n) {
+    cur = n;
+    const at = zoomed ? zoomed.path : n.group ? null : n.path;
+    if (at !== null) history.replaceState(null, "", "#" + encodeURIComponent(at));
+  }
+  function go(n) {
+    const at = zoomed || cur,
+      inward = !zoomed && around(n).includes(cur),
+      outward = around(at).includes(n);
+    zoom(inward ? n : outward ? at : null, inward, () => {
+      if (zoomed) {
+        zoomed = null;
+        pinned = kept;
+        if (openFn) showCode(null);
+      }
+      setFolder(n);
+      render();
+    });
+  }
+  function openFile(f, folder) {
+    if (openFn && !f.fns.includes(openFn)) showCode(null);
+    zoomed = f;
+    pinned = kept || f;
+    setFolder(folder);
+    render();
+  }
+
+  // the arrow at the top left: from a file to its folder, from a folder to the one around it
+  const back = document.getElementById("back"),
+    up = () => (zoomed ? cur : cur.parent);
+  back.onclick = () => {
+    if (up()) go(up());
+  };
+
+  function render() {
+    const W = Math.max(300, view.clientWidth),
+      n = zoomed ? zoomed.fns.length : 0;
+    let H = Math.round(Math.max(360, Math.min(640, W * 0.56), (n * 1300) / W)),
+      all;
+    map = new Map();
+    dirLots = new Map();
+    tiles.clear();
+    while (!(all = zoomed ? place(functions(zoomed), n, n, 0, 0, W, H, 6) : level(cur, 0, 0, W, H, 0)) && H < 50000)
+      H = Math.round(H * 1.25); // a higher map if there are too many tiles
+    svg = mk("svg", { id: "fp", viewBox: `0 0 ${W} ${H}`, width: W, height: H });
+    view.replaceChildren(svg);
+    if (zoomed) drawFile(zoomed, all || []);
+    else draw(svg, all || [], 0);
+    back.disabled = !up();
+    crumbBar();
+    shown = undefined;
+    show(pinned);
+  }
+  let crumbNodes = [];
+  function crumbBar() {
+    const path = [];
+    crumbNodes = path;
+    for (let n = cur; n; n = n.parent) path.unshift(n);
+    const steps = path.map((n) => ({ n, name: n === root ? "All files" : n.name + (n.group ? "" : "/") }));
+    if (zoomed) steps.push({ name: base(zoomed) });
+    crumbs.replaceChildren(
+      ...steps.flatMap(({ n, name }, i) => {
+        const b = document.createElement("button"),
+          s = document.createElement("span");
+        b.textContent = name;
+        s.textContent = "›";
+        if (i === steps.length - 1) b.setAttribute("aria-current", "page");
+        else b.onclick = () => go(n);
+        return i ? [s, b] : [b];
+      }),
+    );
+  }
+  function folderOf(f) {
+    const n = f.node,
+      g = items(n) && more.get(n);
+    return g && g.group.some((i) => i.f === f) ? g : n;
+  } // a file grouped into "+N more" lives in that group
+  function goTo(f, x) {
+    openFile(f, [...map.values()].includes(f) ? cur : folderOf(f));
+    if (x && openFn !== x) showCode(f, x);
+  }
+
+  // ---- side panel, dependencies, function code
+  const code = document.getElementById("code");
+  let openFn = null;
+  const textLabel = () => {
+    const b = side.querySelector(".filetext");
+    if (b) b.textContent = openFn && openFn === shownFile?.fns[0] ? "Hide text" : "Show text";
+  };
+  function showCode(f, x) {
+    if (!x || openFn === x) {
+      openFn = null;
+      textLabel();
+      code.hidden = true;
+      code.replaceChildren();
+      side.querySelectorAll("li.open").forEach((l) => l.classList.remove("open"));
+      return;
+    }
+    openFn = x;
+    textLabel();
+    code.hidden = false;
+    code.style.animation = "none";
+    code.offsetWidth;
+    code.style.animation = "";
+    code.innerHTML = `<header><span class="m">${esc(f.path)}</span><b>${esc(x.name)}</b>${pill(x.origin)}<button aria-label="Close code">×</button></header>`;
+    code.querySelector("button").onclick = () => showCode(f, x);
+    if (x.note || x.code == null) {
+      const p = document.createElement("p");
+      p.className = "m";
+      p.textContent = x.note || "The code was not found in the file.";
+      code.append(p);
+    }
+    if (x.code != null) {
+      const pre = document.createElement("pre");
+      pre.style.setProperty("--start", x.start - 1);
+      x.code.split("\n").forEach((l) => {
+        const s = document.createElement("span");
+        s.textContent = l;
+        pre.append(s);
+      });
+      code.append(pre);
+    }
+    side.querySelectorAll("li[data-i]").forEach((l) => l.classList.toggle("open", f.fns[+l.dataset.i] === x));
+    code.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  side.addEventListener("click", (e) => {
+    if (e.target.closest(".filetext")) return showCode(shownFile, shownFile.fns[0]);
+    if (e.target.closest(".pinopen")) return setPin(kept === zoomed ? null : zoomed);
+    const l = e.target.closest("li[data-i]"),
+      p = e.target.closest("li[data-p]");
+    if (l && shownFile) showCode(shownFile, shownFile.fns[+l.dataset.i]);
+    else if (p) goTo(byPath[p.dataset.p]);
+  });
+  function summary(n = cur) {
+    const all = n.fns,
+      t = all.reduce((s, f) => s + f.lines, 0) || 1;
+    side.innerHTML = `<div class="m">${n === root ? "Whole codebase" : esc(n.group ? n.path + " · " + n.name : n.path + "/")}</div><h1>${all.length} functions</h1><div class="m">${n.count} files, ${t} lines</div>${Object.keys(
+      D.tags,
+    )
+      .map((o) => {
+        const v = all.filter((f) => f.origin === o).reduce((s, f) => s + f.lines, 0);
+        return v ? `<div style="margin-top:6px">${pill(o)}${Math.round((v / t) * 100)}%</div>` : "";
+      })
+      .join("")}`;
+  }
+  function reach(f) {
+    const out = new Map(),
+      seen = new Set([f.path]);
+    let level = [{ f, chain: [] }],
+      depth = 1;
+    while (level.length) {
+      const next = new Map();
+      level.forEach((g) =>
+        g.f.uses.forEach((p) => {
+          if (seen.has(p) || !byPath[p]) return;
+          if (!next.has(p)) next.set(p, { f: byPath[p], depth, chain: depth > 1 ? [...g.chain, g.f] : [] });
+        }),
+      );
+      next.forEach((r, p) => {
+        seen.add(p);
+        out.set(p, r);
+      });
+      level = [...next.values()];
+      depth++;
+    }
+    return out;
+  }
+  const base = (f) => f.path.split("/").pop();
+  const whole = (f) => f.fns.length === 1 && f.fns[0].name === base(f); // a file without functions: the hook logs it as one entry with the file's name
+  function deps(f) {
+    const all = [...reach(f).values()],
+      near = all.filter((r) => r.depth === 1),
+      far = all.filter((r) => r.depth > 1);
+    if (!all.length) return '<p class="m">Does not depend on other files in the log.</p>';
+    const li = (r) =>
+      `<li data-p="${esc(r.f.path)}" title="${esc(r.f.path)}"><span><b>${esc(base(r.f))}</b>${r.chain.length ? `<small>via ${esc(base(r.chain[0]))}</small>` : ""}</span><span class="tags">${tags(
+        r.f,
+      )
+        .map((o) => pill(o, "Contains functions by: " + D.tags[o]))
+        .join("")}</span></li>`; // via: the file it imports itself that leads there
+    return (
+      `<h2>Depends on</h2><ul>${near.map(li).join("")}</ul>` +
+      (far.length ? `<h2>Might also depend on</h2><ul>${far.map(li).join("")}</ul>` : "")
+    );
+  }
+  function detail(f) {
+    if (shownFile !== f) side.scrollTop = 0;
+    shownFile = f;
+    side.innerHTML = `<div class="m">${esc(f.path)}</div><h1>${esc(base(f))}</h1>${tags(f)
+      .map((o) => pill(o))
+      .join(
+        "",
+      )}${zoomed ? `<div><button class="pinopen">${kept === zoomed ? "Unpin" : kept ? "Pin " + esc(base(zoomed)) + " instead" : "Pin this file"}</button></div>` : ""}
+  ${deps(f)}<h2>Functions</h2>${whole(f) ? `<p class="m">None, so the file has one label${f.fns[0].agent ? " (" + esc(f.fns[0].agent) + ")" : ""}.</p><button class="filetext">${openFn === f.fns[0] ? "Hide text" : "Show text"}</button>` : `<ul>${f.fns.map((x, i) => `<li data-i="${i}" class="${openFn === x ? "open" : ""}" title="Show code"><i style="background:${col(x.origin)}"></i><span>${esc(x.name).replace(/[._]/g, "$&<wbr>")}${x.agent ? ` <span class="m">${esc(x.agent)}</span>` : ""}</span></li>`).join("")}</ul>`}`;
+  }
+  function clearOverlays() {
+    view.querySelectorAll("g.ov").forEach((o) => {
+      o.classList.remove("in");
+      setTimeout(() => o.remove(), 200);
+    });
+    view.querySelectorAll(".ovon").forEach((o) => o.classList.remove("ovon"));
+    view.querySelectorAll(".tinted").forEach((g) => {
+      g.classList.remove("tinted");
+      g.querySelector("rect.treemapLeaf").style.fill = "";
+    });
+  }
+  function fadeIn(ov) {
+    ov.getBoundingClientRect(); // so that it starts invisible
+    ov.classList.add("in");
+  }
+  function overlay(g, f) {
+    const box = g.querySelector("rect.treemapLeaf"),
+      w = +box.getAttribute("width"),
+      h = +box.getAttribute("height"),
+      ov = mk("g", { class: "ov", "pointer-events": "none" }),
+      n = f.fns.length;
+    const room = labels(f.fns, w, h, g.labelSize).spots.reduce((a, b) => (b.w * b.h > 1.3 * a.w * a.h ? b : a)),
+      low = room.h < h ? 2 : 4,
+      big = room.h > 90 && room.w > 90,
+      top = big ? 24 : 18; // the labels stay in view
+    const wide = room.w - (room.w < w ? 4 : 8),
+      high = room.h - top - low,
+      most = Math.max(3, Math.min(MAX_FUNCTIONS, Math.floor((wide * high) / FUNCTION_AREA)));
+    const all =
+      !whole(f) &&
+      room.w >= 50 &&
+      room.h > top + low &&
+      place(functions(f), Math.min(n, most), Math.min(n, 3), 4, top, wide, high, 3);
+    if (!all) {
+      g.classList.add("tinted");
+      const has = tags(f); // no functions, or no room for their names: the tile keeps its name and gets their colours
+      if (has.length === 1) {
+        box.style.fill = col(has[0]);
+        return;
+      }
+      let x = 3;
+      has.forEach((o) => {
+        const width = ((w - 6) * f.fns.reduce((s, n) => s + (n.origin === o ? n.lines : 0), 0)) / f.lines;
+        ov.append(mk("rect", { x, y: 3, width, height: h - 6, rx: 4, fill: col(o) }));
+        x += width;
+      });
+      box.after(ov);
+      return fadeIn(ov);
+    }
+    g.classList.add("ovon");
+    g.append(ov);
+    const t = mk("text", { x: big ? 8 : 6, y: big ? 18 : 13, "font-weight": 600, fill: "#1b1d22" });
+    t.style.fontSize = (big ? 12 : 10) + "px";
+    ov.append(t);
+    fit(t, base(f), room.w - (big ? 16 : 12), 9);
+    all.forEach((q) => {
+      const tw = q.w - 3,
+        th = q.h - 3,
+        s = mk("g", { transform: `translate(${q.x + 1.5},${q.y + 1.5})` });
+      // a click on "+N more" opens the file
+      s.append(q.rest ? mk("rect", { width: tw, height: th, rx: 5, fill: "#E7EAEF" }) : fnRect(f, q.x0, tw, th, 5));
+      ov.append(s);
+      fnName(s, q.rest ? "+" + q.rest.length + " more" : q.x0.name, q, tw, th, tw < 60 || th < 34 ? 9 : 11);
+      badges(s, q.fns, tw, th, q.s, q.rest ? "grp" : "onfn");
+    });
+    fadeIn(ov);
+  }
+  function show(f) {
+    if (f === shown) return;
+    shown = f;
+    const to = f ? reach(f) : new Map();
+    clearOverlays();
+    map.forEach((v, g) => {
+      const r = to.get(v.path);
+      g.classList.toggle("uses", !!r);
+      g.classList.toggle("far", !!r && r.depth > 1);
+      g.classList.toggle("dim", !!f && v !== f && !r);
+      g.querySelectorAll(".via").forEach((t) => t.remove());
+      if (f && v === f) overlay(g, v);
+      else if (r) {
+        const b = g.querySelector("rect.treemapLeaf"),
+          w = +b.getAttribute("width"),
+          h = +b.getAttribute("height");
+        if (r.depth > 1 && h >= 76 && w >= 60) {
+          const s = labels(v.fns, w, h, g.labelSize),
+            t = mk("text", { class: "via", x: 8, y: 17 });
+          g.append(t);
+          fit(t, "via " + r.chain.map(base).join(" → "), (s.high > h - 24 ? w - s.wide : w) - 14, 10);
+        }
+      }
+    });
+    dirLots.forEach((d, g) => {
+      const inside = f ? filesIn(d) : [],
+        rs = inside.map((x) => to.get(x.path)).filter(Boolean),
+        near = rs.some((r) => r.depth === 1); // dependencies hidden in a folder light up the folder
+      g.classList.toggle("uses", !!rs.length);
+      g.classList.toggle("far", !!rs.length && !near);
+      g.classList.toggle("self", !!f && inside.includes(f));
+      g.classList.toggle("dim", !!f && !rs.length && !inside.includes(f));
+    });
+    // dependencies outside this folder: a count on the nearest folder in the breadcrumb that holds them
+    const here = new Set(zoomed ? [zoomed] : filesIn(cur)),
+      marks = new Map();
+    to.forEach((r) => {
+      if (here.has(r.f)) return;
+      const n = [...crumbNodes].reverse().find((n) => filesIn(n).includes(r.f));
+      if (n) {
+        const m = marks.get(n) || { n: 0, near: false };
+        m.n++;
+        m.near = m.near || r.depth === 1;
+        marks.set(n, m);
+      }
+    });
+    [...crumbs.querySelectorAll("button")].forEach((b, i) => {
+      b.querySelector(".dep")?.remove();
+      const m = marks.get(crumbNodes[i]);
+      if (m) {
+        const d = document.createElement("span");
+        d.className = "dep" + (m.near ? "" : " far");
+        d.textContent = m.n;
+        d.title = m.n + (m.n === 1 ? " dependency" : " dependencies") + " in here, outside this folder";
+        b.append(d);
+      }
+    });
+    f ? detail(f) : summary();
+    pinState();
+  }
+
+  // ---- events
+  const pick = (e) => map.get(e.target.closest(".hit")) || null,
+    pickDir = (e) => dirLots.get(e.target.closest(".go")) || null;
+  const right = document.getElementById("right");
+  let hovered = false; // the side panel shows what the mouse is on, or was on before it moved over to the panel
+  function toPanel(e) {
+    const v = view.getBoundingClientRect(),
+      r = right.getBoundingClientRect(),
+      x = e.clientX,
+      y = e.clientY; // in the panel, or in the gap between it and the map
+    return r.left >= v.right
+      ? x >= v.right && x <= r.right && y >= r.top && y <= r.bottom
+      : y >= v.bottom && y <= r.bottom && x >= r.left && x <= r.right;
+  }
+  function unhover() {
+    if (!hovered) return;
+    hovered = false;
+    if (!pinned) {
+      shown = undefined;
+      show(null);
+    }
+  }
+  document.addEventListener("pointermove", (e) => {
+    if (!view.contains(e.target) && !toPanel(e)) unhover();
+  });
+  document.documentElement.addEventListener("pointerleave", unhover);
+  view.addEventListener("pointerover", (e) => {
+    if (pinned) return;
+    hovered = true;
+    const f = pick(e),
+      d = pickDir(e);
+    if (f) show(f);
+    else if (d) {
+      show(null);
+      summary(d);
+    }
+  });
+  const tip = document.getElementById("tip");
+  let tipFn = null;
+  view.addEventListener("pointermove", (e) => {
+    const x = e.target.fnRef;
+    side
+      .querySelectorAll("li[data-i]")
+      .forEach((l) => l.classList.toggle("hov", !!x && shownFile?.fns[+l.dataset.i] === x));
+    if (!x) {
+      tip.classList.remove("on");
+      tipFn = null;
+      return;
+    }
+    if (x !== tipFn) {
+      tipFn = x;
+      tip.innerHTML = `<span>${esc(x.name)}</span>${pill(x.origin)}<span class="m">${x.lines} lines</span>`;
+    }
+    const w = tip.offsetWidth,
+      left = Math.min(e.clientX + 14, innerWidth - w - 8),
+      top = e.clientY + 18 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 10 : e.clientY + 18;
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+    tip.classList.add("on");
+  });
+  view.addEventListener("pointerleave", () => {
+    tip.classList.remove("on");
+    tipFn = null;
+    side.querySelectorAll("li.hov").forEach((l) => l.classList.remove("hov"));
+  });
+  view.addEventListener("click", (e) => {
+    if (zoomed) return;
+    const d = pickDir(e),
+      f = pick(e);
+    if (d) go(d);
+    else if (f) zoom(f, true, () => openFile(f, folderOf(f)));
+  });
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || document.activeElement === input) return;
+    if (up()) go(up());
+  });
+
+  // the pin and help icons in the corner of the side panel
+  const pin = document.getElementById("pin");
+  function pinState() {
+    const on = !!shown && shown === kept;
+    pin.disabled = !shown;
+    pin.setAttribute("aria-pressed", on);
+    pin.title = on ? "Unpin " + base(kept) : shown ? "Pin this file" : "Hover over or open a file to pin it";
+  }
+  const PIN = "accountability-map-pin " + location.pathname; // remembered, so a pinned file stays pinned when the page is reloaded
+  function setPin(f) {
+    kept = f;
+    pinned = kept || zoomed;
+    try {
+      kept ? localStorage.setItem(PIN, kept.path) : localStorage.removeItem(PIN);
+    } catch (e) {}
+    if (openFn && !pinned?.fns.includes(openFn) && !zoomed?.fns.includes(openFn)) showCode(null);
+    shown = undefined;
+    show(pinned);
+  }
+  pin.onclick = () => {
+    if (shown) setPin(kept ? null : shown);
+  };
+  try {
+    kept = pinned = byPath[localStorage.getItem(PIN)] || null;
+  } catch (e) {}
+
+  const help = document.getElementById("help"),
+    helpText = document.getElementById("helpText"),
+    setHelp = (open) => {
+      helpText.hidden = !open;
+      help.setAttribute("aria-expanded", open);
+    };
+  help.onclick = () => setHelp(helpText.hidden);
+  const MEANING = {
+    human: "Human: written by a human",
+    "ai with human oversight": "AI with human oversight: written by AI and verified by a human",
+    ai: "AI: written by AI, not verified by a human",
+    unknown: "Unknown: nobody has said yet who wrote it",
+  };
+  helpText.insertAdjacentHTML(
+    "beforeend",
+    `<dl>${Object.keys(D.tags)
+      .map((o) => `<dt>${pill(o)}</dt><dd>${MEANING[o]}</dd>`)
+      .join("")}</dl>`,
+  );
+  addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!help.contains(e.target) && !helpText.contains(e.target)) setHelp(false);
+    },
+    true,
+  );
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && !helpText.hidden) {
+        e.stopPropagation();
+        setHelp(false);
+      }
+    },
+    true,
+  ); // before Esc zooms out
+
+  // ---- search: files by path, functions by name
+  const input = document.querySelector("#find input"),
+    hits = document.getElementById("hits");
+  let found = [],
+    sel = 0;
+  function list() {
+    hits.hidden = !found.length;
+    sel = Math.min(sel, found.length - 1);
+    hits.innerHTML = found
+      .map(
+        (h, i) =>
+          `<li class="${i === sel ? "sel" : ""}" data-i="${i}">${esc(h.x ? h.x.name + "()" : base(h.f))}<small>${esc(h.f.path)}</small></li>`,
+      )
+      .join("");
+  }
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    sel = 0;
+    found = !q
+      ? []
+      : [
+          ...D.files
+            .filter((f) => f.path.toLowerCase().includes(q))
+            .slice(0, 8)
+            .map((f) => ({ f })),
+          ...D.files
+            .flatMap((f) => f.fns.filter((x) => x.name.toLowerCase().includes(q)).map((x) => ({ f, x })))
+            .slice(0, 8),
+        ];
+    list();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + found.length) % found.length;
+      list();
+      e.preventDefault();
+    } else if (e.key === "Enter" && found[sel]) choose(found[sel]);
+    else if (e.key === "Escape") {
+      input.value = "";
+      found = [];
+      list();
+    }
+  });
+  hits.addEventListener("pointerdown", (e) => {
+    const l = e.target.closest("li");
+    if (l) {
+      e.preventDefault();
+      choose(found[+l.dataset.i]);
+    }
+  });
+  input.addEventListener("blur", () => setTimeout(() => (hits.hidden = true), 100));
+  input.addEventListener("focus", () => {
+    if (found.length) hits.hidden = false;
+  });
+  function choose(h) {
+    hits.hidden = true;
+    input.blur();
+    goTo(h.f, h.x);
+  }
+
+  ; // ---- start, in the folder or file named by the address if there is one
+  const want = decodeURIComponent(location.hash.slice(1));
+  (function find(n) {
+    if (n.path === want) cur = n;
+    n.dirs.forEach(find);
+  })(root);
+  if (byPath[want]) {
+    zoomed = byPath[want];
+    cur = folderOf(zoomed);
+    pinned = kept || zoomed;
+  }
+  let wait,
+    width = view.clientWidth;
+  new ResizeObserver(() => {
+    if (view.clientWidth === width) return;
+    width = view.clientWidth;
+    clearTimeout(wait);
+    wait = setTimeout(render, 120);
+  }).observe(view);
+  render();
+}
+;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,676 @@
+{
+  "README.md": [
+    {
+      "function": "README.md",
+      "origin": "AI with human oversight",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  ".gitignore": [
+    {
+      "function": ".gitignore",
+      "origin": "AI with human oversight",
+      "agent": null
+    }
+  ],
+  ".claude/settings.json": [
+    {
+      "function": "settings.json",
+      "origin": "human",
+      "agent": null
+    }
+  ],
+  ".claude/hooks/track_ai_changes.py": [
+    {
+      "function": "source_files",
+      "origin": "AI with human oversight",
+      "agent": null
+    },
+    {
+      "function": "snapshot",
+      "origin": "AI with human oversight",
+      "agent": null
+    },
+    {
+      "function": "log_changes",
+      "origin": "AI with human oversight",
+      "agent": null
+    },
+    {
+      "function": "get_name",
+      "origin": "AI with human oversight",
+      "agent": null
+    },
+    {
+      "function": "get_agent",
+      "origin": "AI with human oversight",
+      "agent": null
+    },
+    {
+      "function": "sync",
+      "origin": "AI with human oversight",
+      "agent": null
+    },
+    {
+      "function": "ignored",
+      "origin": "AI with human oversight",
+      "agent": null
+    },
+    {
+      "function": "walk",
+      "origin": "AI with human oversight",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "gitignores",
+      "origin": "AI with human oversight",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "project_files",
+      "origin": "AI with human oversight",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "find_functions",
+      "origin": "AI with human oversight",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "parse_files",
+      "origin": "AI with human oversight",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "function_lines",
+      "origin": "AI with human oversight",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  "accountability/page.html": [
+    {
+      "function": "page.html",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  "accountability/page.js": [
+    {
+      "function": "esc",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "col",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "mk",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "tagsOf",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "tags",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "node",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "filesIn",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "fit",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "outer",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "zoom",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "zoom.place",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "around",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "setFolder",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "go",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "up",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "folderOf",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "textLabel",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "reach",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "base",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "whole",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "clearOverlays",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "pick",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "pickDir",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "toPanel",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "unhover",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "pinState",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "setPin",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "setHelp",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "list",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "choose",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "items",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "opens",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "rank",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "squarify",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "rows",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "functions",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "place",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "render",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "pill",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "labels",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "badges",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "lot",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "level",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "draw",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "drawFile",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "fnRect",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "fnName",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "openFile",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "crumbBar",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "goTo",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "showCode",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "summary",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "deps",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "deps.li",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "detail",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "fadeIn",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "overlay",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "show",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  "accountability/editor.css": [
+    {
+      "function": "editor.css",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  "accountability/shared.py": [
+    {
+      "function": "file_source",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "module_name",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "dependencies",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "work_in",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "run_hook",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "update",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "asset",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "page",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "function_sources",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "load",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  "accountability/map.py": [
+    {
+      "function": "build_tree",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "build_tree.prep",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "files_word",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "rect",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "text",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "write",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "badge",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "opens",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "level",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "squarify",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "rows",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "labels",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "badges",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "items",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "grouped",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "fit",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "legend",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "place",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "svg_tile",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "svg_map",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "svg",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "origins",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  "accountability/page.css": [
+    {
+      "function": "page.css",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  "accountability/editor.js": [
+    {
+      "function": "say",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "agentOf",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "count",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "unsaved",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "change",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "undo",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "mark",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "refresh",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "buttons",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "fullName",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "openMenu",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "markCode",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "post",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "save",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    }
+  ],
+  "accountability/editor.py": [
+    {
+      "function": "state",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "save",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "Handler.answer",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "Handler.allowed",
+      "origin": "AI",
+      "agent": null
+    },
+    {
+      "function": "Handler.do_GET",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "Handler.do_POST",
+      "origin": "AI",
+      "agent": "claude-opus-5-6"
+    },
+    {
+      "function": "Handler.log_message",
+      "origin": "AI",
+      "agent": null
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accountability map</title>
+    <style>
+      __CSS__
+    </style>
+  </head>
+  <body>
+    <main>
+      <div id="left">
+        <div id="stage">
+          <div id="bar">
+            <button id="back" aria-label="Zoom out" title="Zoom out (Esc)">
+              <svg
+                style="width: 18px; height: 18px; animation: none"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </button>
+            <nav id="crumbs" aria-label="Folder"></nav>
+            <div id="find">
+              <input
+                type="search"
+                placeholder="Find a file or function"
+                aria-label="Find a file or function"
+                autocomplete="off"
+              />
+              <ul id="hits" hidden></ul>
+            </div>
+          </div>
+          <div id="view"></div>
+        </div>
+        <section id="code" hidden></section>
+      </div>
+      <div id="right">
+        <aside id="side"></aside>
+        <div id="tools">
+          <button id="pin" aria-pressed="false" aria-label="Pin file" disabled>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 17v5M9 3h6M10 3v7l-4 4v3h12v-3l-4-4V3" />
+            </svg></button
+          ><button id="help" aria-label="Help" title="Help" aria-expanded="false" aria-controls="helpText">?</button>
+        </div>
+        <div id="helpText" hidden>
+          <p><b>Hover</b> over a file to see its functions and what it depends on.</p>
+          <p><b>Click</b> a file or folder to zoom in. The arrow or Esc zooms out.</p>
+          <p>
+            <b>Click a function</b> to see its code, also in a file that is not open. To open the file, click its name.
+          </p>
+          <p><b>The pin</b> keeps this column on the file it shows, whatever you open, until you press it again.</p>
+        </div>
+      </div>
+    </main>
+    <div id="tip" role="tooltip"></div>
+    <script>
+      __JS__;
+    </script>
+  </body>
+</html>
